@@ -6,6 +6,7 @@
 #include "pdk/cd/rv_cd.h"
 #include "pdk/cv/rv_texture.h"
 #include "pdk/rv_err.h"
+#include "pdklib/rv_textures/rv_mppctex.hpp"
 
 namespace solidmaid {
 namespace {
@@ -206,7 +207,9 @@ int64_t sm_assets::load(rv_pdko *pdk) {
     // garbage geometry instead of a clear failure on the loading screen.
     if (bytes.size() < 16 || std::memcmp(bytes.data(), "MPTX", 4) != 0)
       return RV_ERR_INVAL;
-    if (read_u16(bytes.data() + 4) != 1)
+    // version is the PDK's, packed: a texture baked under another PDK
+    // version is refused rather than misparsed.
+    if (read_u16(bytes.data() + 4) != rv_pdklib::rv_mppctex_version)
       return RV_ERR_INVAL;
 
     const uint16_t format = read_u16(bytes.data() + 6);
