@@ -40,6 +40,7 @@ This directory holds only the **design**. The buildable content of the game
 | [`art-and-audio.md`](art-and-audio.md)| Visual style, the impoverishment ramp, and the **full texture + audio asset manifest**. |
 | [`production.md`](production.md)      | Milestones, backlog, metrics, risks, post-jam backlog.    |
 | [`protagonist_profile.md`](protagonist_profile.md) | The protagonist's fixed visual canon (modeling reference). |
+| [`scenes.md`](scenes.md)              | How area placements move into scene files, in two stages. |
 
 Buildable content (art, models, gameplay code, data) lives alongside these docs
 in the disc: [`../assets/`](../assets/), [`../scripts/`](../scripts/),
