@@ -163,24 +163,8 @@ void sm_build_factory(sm_scene &out, const sm_countdown &state) {
                   SM_TEX_COUNT, sm_uvrect{}, LINE_YELLOW, FLOOR_TESS);
   }
 
-  // Yellow boxes around the machine areas, and coolant where it always is.
-  {
-    const float dx[4] = {-7.00f, 4.60f, -7.00f, 9.90f};
-    const float dz[4] = {4.10f, 5.60f, 6.60f, 6.30f};
-    const float dh[4] = {2.10f, 1.70f, 0.70f, 0.55f};
-    const sm_uvrect du[4] = {SM_UV_FLOOR_BOX, SM_UV_FLOOR_BOX, SM_UV_COOLANT,
-                             SM_UV_COOLANT};
-    for (int i = 0; i < 4; ++i) {
-      sm_decal decal{};
-      decal.centre = rv_vec3{dx[i], 0.0f, dz[i]};
-      decal.half_size = dh[i];
-      decal.y = 0.0f;
-      decal.texture = SM_TEX_FACTORY_FLOOR;
-      decal.uv = du[i];
-      decal.tint = WHITE;
-      out.decals.push_back(decal);
-    }
-  }
+  // Yellow boxes around the machine areas, and coolant where it always is:
+  // scenes/factory.scene.toml's `sm_kind = "decal"` objects.
 
   // ── walls ─────────────────────────────────────────────────────────────────
   //

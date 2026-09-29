@@ -1,10 +1,9 @@
 # The assembly hall's placements (docs/scenes.md, stage 1). Architecture —
 # floor, walls, structure, roof, the bench/board/dressing boxes and both
 # colliders — stays in src/sm_level_factory.cpp; only the bench interactable,
-# the six encounter spawns, the two gameplay triggers and the player start
-# move here, in the order sm_build_factory used to push them. The four
-# machine-area decals (SM_UV_FLOOR_BOX / SM_UV_COOLANT) stay in C++: those UV
-# names are not yet in sm_scene_file.cpp's SM_UV_NAMES table.
+# the four machine-area decals, the six encounter spawns, the two gameplay
+# triggers and the player start move here, in the order sm_build_factory used
+# to push them.
 
 [scene]
 format = 1
@@ -21,6 +20,60 @@ mesh = ""
 texture = ""
 sm_kind = "interactable"
 sm_interact = "assembly"
+
+# ── machine-area decals: yellow boxes around the machine areas, and coolant
+# where it always is.
+[[object]]
+id = "c9775b63"
+name = "Machine box 1"
+parent = ""
+kind = "mesh"
+position = [-7, 0, 4.0999999]
+rotation = [0, 0, 0]
+scale = [4.19999981, 0.3, 4.19999981]
+mesh = ""
+texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "FLOOR_BOX"
+
+[[object]]
+id = "5bb1e88b"
+name = "Machine box 2"
+parent = ""
+kind = "mesh"
+position = [4.5999999, 0, 5.5999999]
+rotation = [0, 0, 0]
+scale = [3.4000001, 0.3, 3.4000001]
+mesh = ""
+texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "FLOOR_BOX"
+
+[[object]]
+id = "6d0fe3d8"
+name = "Coolant 1"
+parent = ""
+kind = "mesh"
+position = [-7, 0, 6.5999999]
+rotation = [0, 0, 0]
+scale = [1.39999998, 0.3, 1.39999998]
+mesh = ""
+texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "COOLANT"
+
+[[object]]
+id = "66067c37"
+name = "Coolant 2"
+parent = ""
+kind = "mesh"
+position = [9.89999962, 0, 6.30000019]
+rotation = [0, 0, 0]
+scale = [1.10000002, 0.3, 1.10000002]
+mesh = ""
+texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "COOLANT"
 
 [[object]]
 id = "1c80317f"
