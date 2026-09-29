@@ -1,9 +1,8 @@
 # The street's placements (docs/scenes.md, stage 1). Architecture — floors,
 # facades, the heating main, colliders — stays in src/sm_level_street.cpp;
-# this file holds the player start, the five lampposts, the enemy and brick
-# spawns, and the way into the factory, in the order sm_build_street used to
-# push them. Ground decals stay in C++ for now: their UV names are not yet in
-# sm_scene_file.cpp's SM_UV_NAMES table.
+# this file holds the player start, the five lampposts, the ground decals,
+# the enemy and brick spawns, and the way into the factory, in the order
+# sm_build_street used to push them.
 
 [scene]
 format = 1
@@ -88,6 +87,113 @@ mesh = ""
 texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 4
+
+# ── ground decals: standing water, a manhole, mud at the verge, the faded
+# crossing. sm_gfx lifts them off the surface, so draw order never flickers
+# them against the asphalt.
+[[object]]
+id = "b77842da"
+name = "Manhole 1"
+parent = ""
+kind = "mesh"
+position = [-1.20000005, 0, 20]
+rotation = [0, 0, 0]
+scale = [1, 0.3, 1]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MANHOLE"
+
+[[object]]
+id = "9dca4ed6"
+name = "Puddle 1"
+parent = ""
+kind = "mesh"
+position = [2, 0, 14]
+rotation = [0, 0, 0]
+scale = [2.20000005, 0.3, 2.20000005]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "PUDDLE"
+
+[[object]]
+id = "b3bacd3a"
+name = "Puddle 2"
+parent = ""
+kind = "mesh"
+position = [-1.60000002, 0, 41]
+rotation = [0, 0, 0]
+scale = [2.4000001, 0.3, 2.4000001]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "PUDDLE"
+
+[[object]]
+id = "8056d004"
+name = "Mud 1"
+parent = ""
+kind = "mesh"
+position = [-6, 0, 34]
+rotation = [0, 0, 0]
+scale = [2.79999995, 0.3, 2.79999995]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MUD"
+
+[[object]]
+id = "257b194f"
+name = "Crossing"
+parent = ""
+kind = "mesh"
+position = [0, 0, 57]
+rotation = [0, 0, 0]
+scale = [3.79999995, 0.3, 3.79999995]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "CROSSING"
+
+[[object]]
+id = "93cdb276"
+name = "Puddle 3"
+parent = ""
+kind = "mesh"
+position = [1.39999998, 0, 78]
+rotation = [0, 0, 0]
+scale = [2.4000001, 0.3, 2.4000001]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "PUDDLE"
+
+[[object]]
+id = "0de57f9f"
+name = "Mud 2"
+parent = ""
+kind = "mesh"
+position = [-4.5999999, 0, 105]
+rotation = [0, 0, 0]
+scale = [3, 0.3, 3]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MUD"
+
+[[object]]
+id = "d8bf8053"
+name = "Manhole 2"
+parent = ""
+kind = "mesh"
+position = [2.5999999, 0, 112]
+rotation = [0, 0, 0]
+scale = [1, 0.3, 1]
+mesh = ""
+texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MANHOLE"
 
 # ── encounters: where a body can legally stand. Which of these are used and
 # when is sm_encounters' business.

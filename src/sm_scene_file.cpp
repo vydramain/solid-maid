@@ -43,6 +43,12 @@ constexpr sm_uv_name SM_UV_NAMES[] = {
     {"LINO_DENTS", SM_UV_LINO_DENTS},
     {"LINO_RING", SM_UV_LINO_RING},
     {"LINO_BED", SM_UV_LINO_BED},
+    {"MANHOLE", SM_UV_MANHOLE},
+    {"PUDDLE", SM_UV_PUDDLE},
+    {"MUD", SM_UV_MUD},
+    {"CROSSING", SM_UV_CROSSING},
+    {"FLOOR_BOX", SM_UV_FLOOR_BOX},
+    {"COOLANT", SM_UV_COOLANT},
 };
 
 struct sm_name_id {

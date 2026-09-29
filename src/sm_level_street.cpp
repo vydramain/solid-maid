@@ -118,18 +118,6 @@ void add_crossed(sm_scene &out, float cx, float cz, float half_width, float y0,
                SM_TEX_STREET_PROPS, uv, WHITE, false, PROP_TESS);
 }
 
-void add_ground_decal(sm_scene &out, float x, float z, float half,
-                      sm_uvrect uv) {
-  sm_decal decal{};
-  decal.centre = rv_vec3{x, 0.0f, z};
-  decal.half_size = half;
-  decal.y = 0.0f;
-  decal.texture = SM_TEX_STREET_GROUND;
-  decal.uv = uv;
-  decal.tint = WHITE;
-  out.decals.push_back(decal);
-}
-
 // The five lamppost positions, needed here only for their colliders: a pole is
 // a solid object at every tier, lit or dead (docs/scenes.md, stage 1 keeps
 // colliders in C++). The lamps themselves — which UV, which index — are
@@ -180,13 +168,7 @@ void sm_build_street(sm_scene &out, const sm_countdown &state) {
                SM_UV_KERB, WHITE, false, PROP_TESS);
 
   // Standing water in the depressions, a manhole, mud at the verge, the faded
-  // crossing. All ground decals: sm_gfx lifts them off the surface, so the
-  // ordering table cannot flicker them against the asphalt.
-  add_ground_decal(out, -1.20f, 20.0f, 0.50f, SM_UV_MANHOLE);
-  add_ground_decal(out, 2.00f, 14.0f, 1.10f, SM_UV_PUDDLE);
-  add_ground_decal(out, -1.60f, 41.0f, 1.20f, SM_UV_PUDDLE);
-  add_ground_decal(out, -6.00f, 34.0f, 1.40f, SM_UV_MUD);
-  add_ground_decal(out, 0.00f, 57.0f, 1.90f, SM_UV_CROSSING);
+  // crossing: scenes/street.scene.toml's `sm_kind = "decal"` objects.
 
   // Five-storey panel blocks, series 1-464, both sides. One quad per storey per
   // segment: tessellation SUBDIVIDES a uv rectangle, it does not repeat it, so
@@ -340,9 +322,6 @@ void sm_build_street(sm_scene &out, const sm_countdown &state) {
                   (i % 3) == 0 ? SM_UV_ASPHALT_PATCH : SM_UV_ASPHALT, WHITE,
                   GROUND_TESS);
   }
-  add_ground_decal(out, 1.40f, 78.0f, 1.20f, SM_UV_PUDDLE);
-  add_ground_decal(out, -4.60f, 105.0f, 1.50f, SM_UV_MUD);
-  add_ground_decal(out, 2.60f, 112.0f, 0.50f, SM_UV_MANHOLE);
 
   // Left: a short run of fence, the alcove, the garages, then fence again.
   out.add_wall(B_LEFT, SEAM_Z, B_LEFT, 68.0f, 0.0f, FENCE_TOP,
