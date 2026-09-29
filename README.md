@@ -15,8 +15,10 @@ is burned and run.
 
 ```
 src/        the game's C++ sources, burned per disc.toml
+scenes/     per-area placements (*.scene.toml): billboards, decals, lamps,
+            triggers, interactables, spawns, player start
 assets/tex/ textures (PNG, baked to IDX4 by mppcbaker)
-assets/snd/ sounds (headerless raw S16LE PCM; .wav twin kept as source)
+assets/snd/ sounds (WAV source; burner bakes each to .pcm on the disc)
 data/       levels, tuning tables, save schema, loop flags — stub
 scripts/    gameplay logic (planned: Lua) — stub
 docs/       the design — start at docs/README.md
@@ -49,6 +51,13 @@ Both scripts find the console checkout via `MPPC_ROOT`: reached through a
 console's `mppcdiscs/` shelf, they use the checkout above that shelf;
 otherwise they default to the sibling directory `../3dmppc-polymer`. Set
 `MPPC_ROOT` explicitly if neither applies.
+
+Each area's placements live in `scenes/<area>.scene.toml`, edited in the
+3dmppc editor's Scene workspace or by hand; the area's architecture and
+colliders stay in `src/sm_level_<area>.cpp`, edited as C++ (see
+[`docs/scenes.md`](docs/scenes.md) for the keys) — a malformed scene file
+stops the game at load. Sounds start as WAV in `assets/snd/`; the burner
+bakes each one to a `.pcm` on the disc, so only the `.wav` is tracked in git.
 
 See the design docs for what goes where:
 
