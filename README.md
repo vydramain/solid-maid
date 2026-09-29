@@ -3,43 +3,54 @@
 A first-person folk-horror shooter set in the post-Soviet 1990s, built as a
 `.mppcdisc` for the [3dmppc console](https://github.com/vydramain/3dmppc-polymer).
 
-This repository is the whole disc: its **design** in [`docs/`](docs/) and its
-**buildable content** in [`assets/`](assets/), [`scripts/`](scripts/), and
-[`data/`](data/). The console lives in its own repository and knows nothing
-about this game — see
+This repository is the whole disc: its **design** in [`docs/`](docs/), its
+**burn manifest** [`disc.toml`](disc.toml), and its **buildable content** in
+[`src/`](src/), [`assets/`](assets/), [`data/`](data/) and
+[`scripts/`](scripts/). The console lives in its own repository and knows
+nothing about this game — see
 [its README](https://github.com/vydramain/3dmppc-polymer#readme) for how a disc
 is burned and run.
 
 ## Layout
 
 ```
-assets/     art, models, textures, audio
-            - protagonist.obj          (runtime model: PSX-style low-poly,
-                                        900 tris, palette-atlas UVs)
-            - protagonist.mtl          (its material)
-            - protagonist_tex.png      (runtime texture: 64x64 palette atlas,
-                                        16 swatches, canon colors)
-            - protagonist_model.glb    (source: AI-generated high-poly the
-                                        low-poly was decimated from; Git LFS)
-            - protagonist_scetch.png   (protagonist concept sketch)
-            - enemies/ home/ outside/ player/ …
-                                       (Godot-era pixel art, kept as source
-                                        material for the console's textures)
-docs/       the design — start at docs/README.md
-scripts/    gameplay logic (planned: Lua) — stub
+src/        the game's C++ sources, burned per disc.toml
+assets/tex/ textures (PNG, baked to IDX4 by mppcbaker)
+assets/snd/ sounds (headerless raw S16LE PCM; .wav twin kept as source)
 data/       levels, tuning tables, save schema, loop flags — stub
+scripts/    gameplay logic (planned: Lua) — stub
+docs/       the design — start at docs/README.md
+tools/      build.sh and asset pipeline scripts
+tests/      run_tests.sh — unit tests for the disc's pure logic
 ```
 
-Nothing loads these files yet: the disc is not burned against the console's
-`pdk/` contract so far, so no `disc.toml` and no `src/` exist here. The `.glb`
-source and the sketch stay here as references either way.
+## Working on this disc
 
-## Status
+Build the console once, from the console repository:
 
-Early. The protagonist has a runtime-ready low-poly model and texture (derived
-from the Godot-era concept art via voxel-remesh → decimate → procedural palette
-paint). Everything else is to be built as the console's disc API comes
-online. See the design docs for what goes here:
+```sh
+cmake -S . -B build-dev -G Ninja -DCMAKE_BUILD_TYPE=Release -D3DMPPC_DEVTOOLS=ON
+cmake --build build-dev
+```
+
+The normal way to work on this disc is the editor: open this directory in
+`build-dev/pconsole/3dmppc-editor`, then Build and Run.
+
+For headless checks, use `tools/build.sh`:
+
+```sh
+tools/build.sh smoke [FRAMES]   # burn, run headless, dump the last frame
+tools/build.sh play [FRAMES]    # burn, run the scripted playthrough
+```
+
+Unit tests for the disc's pure logic run with `tests/run_tests.sh`.
+
+Both scripts find the console checkout via `MPPC_ROOT`: reached through a
+console's `mppcdiscs/` shelf, they use the checkout above that shelf;
+otherwise they default to the sibling directory `../3dmppc-polymer`. Set
+`MPPC_ROOT` explicitly if neither applies.
+
+See the design docs for what goes where:
 
 - [`docs/overview.md`](docs/overview.md) — the game
 - [`docs/art-and-audio.md`](docs/art-and-audio.md) — asset budget & pipeline

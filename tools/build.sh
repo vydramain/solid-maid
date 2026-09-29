@@ -13,16 +13,23 @@
 #   tools/build.sh play            burn, then run the scripted playthrough
 #
 # Environment:
-#   MPPC_ROOT   the console checkout (default: the parent of the shelf this
-#               disc is symlinked onto)
+#   MPPC_ROOT   the console checkout. Default: if this disc is reached through
+#               a console's mppcdiscs/ shelf, the checkout above that shelf;
+#               otherwise the sibling directory ../3dmppc-polymer of this repo.
 set -euo pipefail
 
 DISC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MPPC_ROOT="${MPPC_ROOT:-/home/vydra/Repositories/vydramain/3dmppc-polymer}"
+if [[ -z "${MPPC_ROOT:-}" ]]; then
+    if [[ "$DISC_DIR" == */mppcdiscs/* ]]; then
+        MPPC_ROOT="${DISC_DIR%/mppcdiscs/*}"
+    else
+        MPPC_ROOT="$(cd "$DISC_DIR/../3dmppc-polymer" && pwd)"
+    fi
+fi
 
-CONSOLE="$MPPC_ROOT/build/pconsole/3dmppc"
-BURNER="$MPPC_ROOT/pdk/tools/build/mppcburner/mppcburner"
-BAKER="$MPPC_ROOT/pdk/tools/build/mppcbaker/mppcbaker"
+CONSOLE="$MPPC_ROOT/build-dev/pconsole/3dmppc"
+BURNER="$MPPC_ROOT/build-dev/pconsole/mppcburner"
+BAKER="$MPPC_ROOT/build-dev/pconsole/mppcbaker"
 OUT_DIR="$DISC_DIR/build"
 DISC="$OUT_DIR/solid-maid.mppcdisc"
 
@@ -30,8 +37,8 @@ for tool in "$CONSOLE" "$BURNER" "$BAKER"; do
     if [[ ! -x "$tool" ]]; then
         echo "missing: $tool" >&2
         echo "build the console and its tools first, from $MPPC_ROOT:" >&2
-        echo "  cmake -S . -B build -G Ninja && cmake --build build" >&2
-        echo "  cmake -S pdk/tools -B pdk/tools/build -G Ninja && cmake --build pdk/tools/build" >&2
+        echo "  cmake -S . -B build-dev -G Ninja -DCMAKE_BUILD_TYPE=Release -D3DMPPC_DEVTOOLS=ON" >&2
+        echo "  cmake --build build-dev" >&2
         exit 1
     fi
 done

@@ -15,6 +15,9 @@
 output.log
 *.log
 
+# Sound dump left by a headless run
+sdlaudio.raw
+
 # Editor / IDE
 .vscode/
 .idea/

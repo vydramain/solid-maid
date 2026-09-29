@@ -12,7 +12,13 @@ set -euo pipefail
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DISC_DIR="$(cd "$TEST_DIR/.." && pwd)"
-MPPC_ROOT="${MPPC_ROOT:-/home/vydra/Repositories/vydramain/3dmppc-polymer}"
+if [[ -z "${MPPC_ROOT:-}" ]]; then
+    if [[ "$DISC_DIR" == */mppcdiscs/* ]]; then
+        MPPC_ROOT="${DISC_DIR%/mppcdiscs/*}"
+    else
+        MPPC_ROOT="$(cd "$DISC_DIR/../3dmppc-polymer" && pwd)"
+    fi
+fi
 
 OUT="$DISC_DIR/build/tests"
 mkdir -p "$OUT"
@@ -23,6 +29,7 @@ g++ -std=c++23 -Wall -Wextra -Werror -g -O1 \
     -I"$MPPC_ROOT/pdk/lib/include" \
     -o "$OUT/sm_tests" \
     "$TEST_DIR/sm_tests.cpp" \
+    "$TEST_DIR/sm_pdk_stubs.cpp" \
     "$DISC_DIR/src/sm_state.cpp" \
     "$DISC_DIR/src/sm_assets.cpp" \
     "$DISC_DIR/src/sm_scene.cpp" \

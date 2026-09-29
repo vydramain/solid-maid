@@ -1,10 +1,9 @@
 # Solidmaid: Alkoldun Vasiliusavich — the reference disc for the 3dmppc console.
 #
 # The design this manifest serves lives in docs/; the console contract it is
-# burned against lives in the console repo's pdk/. Burn with:
-#
-#   mppcburner build mppcdiscs/solid-maid -o build/solid-maid.mppcdisc \
-#       --baker pdk/tools/build/mppcbaker/mppcbaker
+# burned against lives in the console repo's pdk/. Build and run this disc
+# from the 3dmppc-editor (open this directory, Build, Run), or headlessly
+# with tools/build.sh.
 
 [disc]
 id = "solid-maid"
