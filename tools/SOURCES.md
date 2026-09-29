@@ -1,14 +1,15 @@
 # SOURCES — texture provenance
 
-Everything in `assets/tex/` is generated. There are no downloads, no scanned
+The PNGs in `assets/tex/` are the source. There are no downloads, no scanned
 photographs, no purchased packs and no assets of unknown licence anywhere in
-this directory.
+this directory — every one of them was either authored by the scripts below or
+is hand-edited straight from that authored starting point.
 
-Two scripts produce the whole set, and each one is the editable source for its
-output — a texture is changed by editing the script and re-running it, never by
-touching the PNG:
+A texture is changed by opening its PNG in any image editor and saving it — the
+3dmppc-editor shows these PNGs directly. `assets/tex/*.png` is what ships; the
+scripts below are not consulted at build time.
 
-| Script | Produces |
+| Script | First produced |
 | --- | --- |
 | `tools/gen_font.py` | `font.png` |
 | `tools/gen_textures.py` | the other 24 atlases |
@@ -18,10 +19,15 @@ python3 tools/gen_font.py       # font.png first: gen_textures imports its glyph
 python3 tools/gen_textures.py
 ```
 
-Both are deterministic: same script, same bytes, every run, on any machine. All
-randomness goes through `random.Random(seed)` with the seed written into the
-call site, and no system font is ever consulted — every glyph is a bitmap
-authored in `gen_font.py`.
+These two scripts are how the whole set was first made, and each can still
+regenerate its textures from scratch — deterministically: same script, same
+bytes, every run, on any machine, with all randomness going through
+`random.Random(seed)` and no system font ever consulted, every glyph in
+`gen_font.py` being a hand-authored bitmap. Re-running a script after the PNGs
+have been hand-edited **overwrites those edits** — it does not read the current
+PNG back, it repaints it from the script's own description. Treat the scripts
+as a one-time cast and a disaster-recovery path, not as the place to make a
+day-to-day change.
 
 ---
 

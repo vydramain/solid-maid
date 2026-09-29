@@ -159,6 +159,13 @@ darkening ramp is free.
 
 ### Texture production notes
 
+- The source is the PNG in `assets/tex/`, edited directly in any image editor
+  (the 3dmppc-editor shows these PNGs as the disc's texture assets). At build
+  time `mppcbaker` reads `disc.toml`'s `[textures]` entry and bakes each PNG
+  into the `.mppctex` the console loads; the build map lets you trace which PNG
+  produced which disc texture. The UV rectangles each atlas is cut into are
+  fixed in `src/sm_atlas.hpp` — editing a PNG's cell layout without updating
+  that file breaks the mapping onto geometry.
 - Author at final resolution. There is **no filtering** — a downscale is a
   visible, permanent decision.
 - Quantise to the tier-0 palette first, then derive the five darker palettes from
