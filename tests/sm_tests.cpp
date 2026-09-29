@@ -537,7 +537,8 @@ void test_home_dresses_to_the_countdown() {
         state.shifts_remaining = remaining;
 
         sm_scene scene{};
-        sm_build_home(scene, state);
+        const std::string scene_text = read_area_scene_text(SM_AREA_HOME);
+        CHECK(sm_build_area(scene, SM_AREA_HOME, state, scene_text) == RV_OK);
 
         // The brick and the pipe are by the door in EVERY state, including the
         // final lap: "subtraction never touches what the shift requires".

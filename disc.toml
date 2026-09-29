@@ -26,7 +26,7 @@ sources = ["src/*.cpp"]
 # tools/prep_audio.py produces them from assets/sound/; the .wav beside each one
 # is the editable twin and is deliberately NOT packed.
 [assets]
-files = ["assets/snd/*.pcm"]
+files = ["assets/snd/*.pcm", "scenes/*.scene.toml"]
 
 [textures]
 files = ["assets/tex/*.png"]

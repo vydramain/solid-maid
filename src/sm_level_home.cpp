@@ -22,8 +22,6 @@
 namespace solidmaid {
 namespace {
 
-using rv_pdklib::rv_vec3;
-
 // ── the shell
 // ─────────────────────────────────────────────────────────────────
 
@@ -86,12 +84,6 @@ void sm_build_home(sm_scene &out, const sm_countdown &state) {
   // The ambient floor made literal. Dim and slightly warm — the one working
   // bulb — and never zero, on any tier, final lap included.
   out.clear_colour = rv_color{21, 19, 20};
-
-  // At the bed, looking down the length of the room at the window. The first
-  // thing the player sees on every shift is the courtyard, which is where L1
-  // is, which is how a dead lamp is noticed from indoors.
-  out.player_start = rv_vec3{1.30f, 0.0f, 1.95f};
-  out.player_yaw = 0.0f;
 
   const int dressing = state.apartment_state();
   const bool bare_plaster = dressing >= 5;
@@ -281,33 +273,12 @@ void sm_build_home(sm_scene &out, const sm_countdown &state) {
                  1.22f, SM_TEX_COUNT, sm_uvrect{}, MERCURY, false, PROP_TESS);
   }
 
-  // ── the ceiling fixture ───────────────────────────────────────────────────
-  //
-  // Three arms, one working bulb, hung off centre, so the corners of the room
-  // stay dark at every state. Never removed.
-  {
-    sm_billboard chandelier{};
-    chandelier.centre = rv_vec3{1.70f, 2.26f, 2.05f};
-    chandelier.half_width = 0.30f;
-    chandelier.half_height = 0.22f;
-    chandelier.texture = SM_TEX_HOME_FURNITURE;
-    chandelier.uv = SM_UV_CHANDELIER;
-    chandelier.tint = WHITE;
-    out.billboards.push_back(chandelier);
-  }
-
   // ── state 0: the television ───────────────────────────────────────────────
   if (dressing < 1) {
     out.add_box(2.80f, 0.30f, 3.38f, 0.98f, 0.0f, 0.50f, SM_TEX_HOME_FURNITURE,
                 SM_UV_TV_STAND, WHITE, true, PROP_TESS);
     out.add_box(2.85f, 0.36f, 3.35f, 0.92f, 0.50f, 1.05f, SM_TEX_HOME_FURNITURE,
                 SM_UV_TELEVISION, WHITE, false, PROP_TESS);
-
-    sm_interactable television{};
-    television.position = rv_vec3{3.05f, 0.80f, 0.64f};
-    television.kind = SM_INTERACT_TELEVISION;
-    television.radius = 1.2f;
-    out.interactables.push_back(television);
   } else {
     // The trace. A rectangle of wallpaper in its original unfaded colour with
     // a fuzz of dust along its bottom line, and the socket the cord is still
@@ -331,17 +302,6 @@ void sm_build_home(sm_scene &out, const sm_countdown &state) {
     out.add_wall(ROOM_X1 - DRESSING_OFFSET, 3.10f, ROOM_X1 - DRESSING_OFFSET,
                  1.10f, SKIRT, 2.10f, SM_TEX_HOME_WALLS,
                  SM_UV_TRACE_WARDROBE_WALL, WHITE, false, 2.4f);
-    // Four dark compressed dents in the linoleum where the feet stood.
-    for (int i = 0; i < 2; ++i) {
-      sm_decal dent{};
-      dent.centre = rv_vec3{3.12f, 0.0f, i == 0 ? 1.35f : 2.85f};
-      dent.half_size = 0.30f;
-      dent.y = 0.0f;
-      dent.texture = SM_TEX_HOME_FLOOR;
-      dent.uv = SM_UV_LINO_DENTS;
-      dent.tint = WHITE;
-      out.decals.push_back(dent);
-    }
   }
 
   // ── state 2: the table and the chair ──────────────────────────────────────
@@ -356,17 +316,6 @@ void sm_build_home(sm_scene &out, const sm_countdown &state) {
                 SM_UV_TABLE, WHITE, true, PROP_TESS);
     out.add_box(1.75f, 3.05f, 2.15f, 3.45f, 0.0f, 0.90f, SM_TEX_HOME_FURNITURE,
                 SM_UV_CHAIR, WHITE, true, PROP_TESS);
-  } else {
-    // The chalk-white ring where the glass always sat, on bare linoleum now.
-    // The single working bulb is suddenly hanging over nothing.
-    sm_decal ring{};
-    ring.centre = rv_vec3{2.85f, 0.0f, 3.65f};
-    ring.half_size = 0.42f;
-    ring.y = 0.0f;
-    ring.texture = SM_TEX_HOME_FLOOR;
-    ring.uv = SM_UV_LINO_RING;
-    ring.tint = WHITE;
-    out.decals.push_back(ring);
   }
 
   // ── state 3: the wall objects ─────────────────────────────────────────────
@@ -412,70 +361,8 @@ void sm_build_home(sm_scene &out, const sm_countdown &state) {
     // never washed. By here the room reads as a corridor.
     out.add_box(0.12f, 0.95f, 0.92f, 2.85f, 0.0f, 0.14f, SM_TEX_HOME_FURNITURE,
                 SM_UV_MATTRESS, WHITE, false, PROP_TESS);
-    for (int i = 0; i < 2; ++i) {
-      sm_decal hollow{};
-      hollow.centre = rv_vec3{0.44f, 0.0f, i == 0 ? 1.30f : 2.50f};
-      hollow.half_size = 0.40f;
-      hollow.y = 0.0f;
-      hollow.texture = SM_TEX_HOME_FLOOR;
-      hollow.uv = SM_UV_LINO_BED;
-      hollow.tint = WHITE;
-      out.decals.push_back(hollow);
-    }
   }
 
-  // ── the work gear ─────────────────────────────────────────────────────────
-  //
-  // The brick and the pipe, leaning by the front door. Same two places on every
-  // shift, in every state, including state 5 when they are the only things left
-  // in the flat with a purpose. Subtraction never touches what the shift needs.
-  //
-  // They stand a metre back from the door rather than against it, and the leave
-  // trigger below starts past them: reaching for the pipe must never be the
-  // same act as walking out without it.
-  {
-    sm_billboard brick{};
-    brick.centre = rv_vec3{1.16f, 0.16f, -1.35f};
-    brick.half_width = 0.16f;
-    brick.half_height = 0.14f;
-    brick.texture = SM_TEX_ITEMS;
-    brick.uv = SM_UV_BRICK_WORLD;
-    brick.tint = WHITE;
-    out.billboards.push_back(brick);
-
-    sm_billboard pipe{};
-    pipe.centre = rv_vec3{2.04f, 0.52f, -1.42f};
-    pipe.half_width = 0.10f;
-    pipe.half_height = 0.52f;
-    pipe.texture = SM_TEX_ITEMS;
-    pipe.uv = SM_UV_PIPE_WORLD;
-    pipe.tint = WHITE;
-    out.billboards.push_back(pipe);
-
-    sm_interactable brick_pickup{};
-    brick_pickup.position = rv_vec3{1.16f, 0.16f, -1.35f};
-    brick_pickup.kind = SM_INTERACT_BRICK;
-    brick_pickup.radius = 1.0f;
-    out.interactables.push_back(brick_pickup);
-
-    sm_interactable pipe_pickup{};
-    pipe_pickup.position = rv_vec3{2.04f, 0.52f, -1.42f};
-    pipe_pickup.kind = SM_INTERACT_PIPE;
-    pipe_pickup.radius = 1.0f;
-    out.interactables.push_back(pipe_pickup);
-  }
-
-  // ── the way out ───────────────────────────────────────────────────────────
-  {
-    sm_trigger leave{};
-    leave.area.x0 = HALL_X0 + 0.05f;
-    leave.area.z0 = HALL_Z0 + 0.20f;
-    leave.area.x1 = HALL_X1 - 0.05f;
-    leave.area.z1 = HALL_Z0 + 0.60f;
-    leave.id = SM_TRIGGER_LEAVE_HOME;
-    leave.active = true;
-    out.triggers.push_back(leave);
-  }
 }
 
 } // namespace solidmaid

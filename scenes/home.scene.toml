@@ -1,0 +1,187 @@
+# The apartment's placements (docs/scenes.md, stage 1). Architecture — walls,
+# floors, colliders, traces — stays in src/sm_level_home.cpp; only billboards,
+# decals, the leave trigger, the two pickups, the television and the player
+# start move here, in the order sm_build_home used to push them.
+
+[scene]
+format = 1
+
+[[object]]
+id = "2df9f90c"
+name = "Chandelier"
+parent = ""
+kind = "mesh"
+position = [1.70000005, 2.25999999, 2.04999995]
+rotation = [0, 0, 0]
+scale = [0.600000024, 0.439999998, 0.3]
+mesh = ""
+texture = "home_furniture.mppctex"
+sm_kind = "billboard"
+sm_uv = "CHANDELIER"
+
+[[object]]
+id = "ce3deb2e"
+name = "Brick (world)"
+parent = ""
+kind = "mesh"
+position = [1.15999997, 0.159999996, -1.35000002]
+rotation = [0, 0, 0]
+scale = [0.319999993, 0.280000001, 0.3]
+mesh = ""
+texture = "items.mppctex"
+sm_kind = "billboard"
+sm_uv = "BRICK_WORLD"
+
+[[object]]
+id = "7f9c9e8f"
+name = "Pipe (world)"
+parent = ""
+kind = "mesh"
+position = [2.03999996, 0.519999981, -1.41999996]
+rotation = [0, 0, 0]
+scale = [0.200000003, 1.03999996, 0.3]
+mesh = ""
+texture = "items.mppctex"
+sm_kind = "billboard"
+sm_uv = "PIPE_WORLD"
+
+[[object]]
+id = "6f9e6fbe"
+name = "Television (interact)"
+parent = ""
+kind = "mesh"
+position = [3.04999995, 0.800000012, 0.639999986]
+rotation = [0, 0, 0]
+scale = [2.4000001, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "interactable"
+sm_interact = "television"
+sm_min_shifts = 5
+sm_max_shifts = 5
+
+[[object]]
+id = "ce458bd6"
+name = "Brick pickup"
+parent = ""
+kind = "mesh"
+position = [1.15999997, 0.159999996, -1.35000002]
+rotation = [0, 0, 0]
+scale = [2, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "interactable"
+sm_interact = "brick"
+
+[[object]]
+id = "51f5b1cc"
+name = "Pipe pickup"
+parent = ""
+kind = "mesh"
+position = [2.03999996, 0.519999981, -1.41999996]
+rotation = [0, 0, 0]
+scale = [2, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "interactable"
+sm_interact = "pipe"
+
+[[object]]
+id = "1df86a59"
+name = "Wardrobe dent 1"
+parent = ""
+kind = "mesh"
+position = [3.11999989, 0, 1.35000002]
+rotation = [0, 0, 0]
+scale = [0.600000024, 0.3, 0.600000024]
+mesh = ""
+texture = "home_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "LINO_DENTS"
+sm_min_shifts = 0
+sm_max_shifts = 3
+
+[[object]]
+id = "f1ba16fb"
+name = "Wardrobe dent 2"
+parent = ""
+kind = "mesh"
+position = [3.11999989, 0, 2.8499999]
+rotation = [0, 0, 0]
+scale = [0.600000024, 0.3, 0.600000024]
+mesh = ""
+texture = "home_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "LINO_DENTS"
+sm_min_shifts = 0
+sm_max_shifts = 3
+
+[[object]]
+id = "5f97dff8"
+name = "Table ring"
+parent = ""
+kind = "mesh"
+position = [2.8499999, 0, 3.6500001]
+rotation = [0, 0, 0]
+scale = [0.839999974, 0.3, 0.839999974]
+mesh = ""
+texture = "home_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "LINO_RING"
+sm_min_shifts = 0
+sm_max_shifts = 2
+
+[[object]]
+id = "067714bf"
+name = "Mattress hollow 1"
+parent = ""
+kind = "mesh"
+position = [0.439999998, 0, 1.29999995]
+rotation = [0, 0, 0]
+scale = [0.800000012, 0.3, 0.800000012]
+mesh = ""
+texture = "home_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "LINO_BED"
+sm_min_shifts = 0
+sm_max_shifts = 0
+
+[[object]]
+id = "f810a7b6"
+name = "Mattress hollow 2"
+parent = ""
+kind = "mesh"
+position = [0.439999998, 0, 2.5]
+rotation = [0, 0, 0]
+scale = [0.800000012, 0.3, 0.800000012]
+mesh = ""
+texture = "home_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "LINO_BED"
+sm_min_shifts = 0
+sm_max_shifts = 0
+
+[[object]]
+id = "b3d619a0"
+name = "Leave home trigger"
+parent = ""
+kind = "mesh"
+position = [1.60000002, 0, -2.0999999]
+rotation = [0, 0, 0]
+scale = [1.10000014, 0.3, 0.399999976]
+mesh = ""
+texture = ""
+sm_kind = "trigger"
+sm_trigger = "leave_home"
+
+[[object]]
+id = "1882060b"
+name = "Player start"
+parent = ""
+kind = "mesh"
+position = [1.29999995, 0, 1.95000005]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "player_start"
