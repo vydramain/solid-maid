@@ -606,7 +606,8 @@ void test_factory_offers_the_work_and_the_ending() {
     sm_countdown working{};
     working.shifts_remaining = 3;
     sm_scene scene{};
-    sm_build_factory(scene, working);
+    const std::string scene_text = read_area_scene_text(SM_AREA_FACTORY);
+    CHECK(sm_build_area(scene, SM_AREA_FACTORY, working, scene_text) == RV_OK);
 
     bool bench = false;
     for (const sm_interactable& item : scene.interactables) {

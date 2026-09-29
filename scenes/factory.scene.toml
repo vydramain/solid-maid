@@ -1,0 +1,133 @@
+# The assembly hall's placements (docs/scenes.md, stage 1). Architecture —
+# floor, walls, structure, roof, the bench/board/dressing boxes and both
+# colliders — stays in src/sm_level_factory.cpp; only the bench interactable,
+# the six encounter spawns, the two gameplay triggers and the player start
+# move here, in the order sm_build_factory used to push them. The four
+# machine-area decals (SM_UV_FLOOR_BOX / SM_UV_COOLANT) stay in C++: those UV
+# names are not yet in sm_scene_file.cpp's SM_UV_NAMES table.
+
+[scene]
+format = 1
+
+[[object]]
+id = "a3b1799d"
+name = "Assembly bench (interact)"
+parent = ""
+kind = "mesh"
+position = [-7, 0.949999988, 4.0999999]
+rotation = [0, 0, 0]
+scale = [3.20000004, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "interactable"
+sm_interact = "assembly"
+
+[[object]]
+id = "1c80317f"
+name = "Enemy spawn 1"
+parent = ""
+kind = "mesh"
+position = [4.5, 0, 1.60000002]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "06671ad1"
+name = "Enemy spawn 2"
+parent = ""
+kind = "mesh"
+position = [9.80000019, 0, 4.5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "bdd640fb"
+name = "Enemy spawn 3"
+parent = ""
+kind = "mesh"
+position = [6.5, 0, 12]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "46685257"
+name = "Enemy spawn 4"
+parent = ""
+kind = "mesh"
+position = [-3, 0, 12.1999998]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "3eb13b90"
+name = "Enemy spawn 5"
+parent = ""
+kind = "mesh"
+position = [10.6000004, 0, 9]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "392456de"
+name = "Enemy spawn 6"
+parent = ""
+kind = "mesh"
+position = [-9.5, 0, 12.8000002]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "23b8c1e9"
+name = "Return home trigger"
+parent = ""
+kind = "mesh"
+position = [0, 0, 0.025000006]
+rotation = [0, 0, 0]
+scale = [2.10000014, 0.3, 1.1500001]
+mesh = ""
+texture = ""
+sm_kind = "trigger"
+sm_trigger = "return_home"
+
+[[object]]
+id = "bc8960a9"
+name = "Approach board trigger"
+parent = ""
+kind = "mesh"
+position = [0, 0, 7.5]
+rotation = [0, 0, 0]
+scale = [5.19999981, 0.3, 1.79999971]
+mesh = ""
+texture = ""
+sm_kind = "trigger"
+sm_trigger = "approach_board"
+
+[[object]]
+id = "5f0d1a2c"
+name = "Player start"
+parent = ""
+kind = "mesh"
+position = [0, 0, 1.60000002]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "player_start"

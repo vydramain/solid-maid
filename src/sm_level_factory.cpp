@@ -129,9 +129,8 @@ void sm_build_factory(sm_scene &out, const sm_countdown &state) {
   // than the street does: the factory keeps its light while the town loses it.
   out.clear_colour = rv_color{38, 40, 42};
 
-  // In the doorway, facing the board.
-  out.player_start = rv_vec3{0.0f, 0.0f, 1.60f};
-  out.player_yaw = 0.0f;
+  // The player start (in the doorway, facing the board) moved to
+  // scenes/factory.scene.toml (docs/scenes.md, stage 1).
 
   // ── floor ─────────────────────────────────────────────────────────────────
   //
@@ -328,13 +327,6 @@ void sm_build_factory(sm_scene &out, const sm_countdown &state) {
               PROP_TESS);
   out.add_floor(-7.70f, 3.65f, -6.30f, 4.55f, 0.96f, SM_TEX_LAMPPOST_PARTS,
                 SM_UV_PART_STAGE0, WHITE, PROP_TESS);
-  {
-    sm_interactable bench{};
-    bench.position = rv_vec3{-7.00f, 0.95f, 4.10f};
-    bench.kind = SM_INTERACT_ASSEMBLY;
-    bench.radius = 1.60f;
-    out.interactables.push_back(bench);
-  }
 
   // The welding post: a curtain screen on a frame, cylinders chained to the
   // wall. Its flashes are the one bright light event in the game.
@@ -410,42 +402,10 @@ void sm_build_factory(sm_scene &out, const sm_countdown &state) {
                SM_TEX_FACTORY_SIGNS, SM_UV_SIGN_NO_ENTRY, WHITE, false,
                PROP_TESS);
 
-  // ── encounters ────────────────────────────────────────────────────────────
-  //
-  // Around the hall floor, and every one of them further than
-  // SM_SPAWN_MIN_DISTANCE from the bench at (-7.00, 4.10): the escalation wave
-  // has to arrive, not appear.
-  {
-    const float sx[6] = {4.50f, 9.80f, 6.50f, -3.00f, 10.60f, -9.50f};
-    const float sz[6] = {1.60f, 4.50f, 12.00f, 12.20f, 9.00f, 12.80f};
-    for (int i = 0; i < 6; ++i)
-      out.enemy_spawns.push_back(rv_vec3{sx[i], 0.0f, sz[i]});
-  }
-
-  // ── triggers ──────────────────────────────────────────────────────────────
-  //
-  // Both start closed. The return opens once the assembly completes and the
-  // board has ticked; the board approach opens only on the final lap. Neither
-  // decision belongs to a level file.
-  {
-    sm_trigger back_home{};
-    back_home.area.x0 = -DOOR_HALF + 0.05f;
-    back_home.area.z0 = PORCH_Z + 0.05f;
-    back_home.area.x1 = DOOR_HALF - 0.05f;
-    back_home.area.z1 = 0.60f;
-    back_home.id = SM_TRIGGER_RETURN_HOME;
-    back_home.active = false;
-    out.triggers.push_back(back_home);
-
-    sm_trigger board{};
-    board.area.x0 = -BOARD_HALF_W;
-    board.area.z0 = 6.60f;
-    board.area.x1 = BOARD_HALF_W;
-    board.area.z1 = 8.40f;
-    board.id = SM_TRIGGER_APPROACH_BOARD;
-    board.active = false;
-    out.triggers.push_back(board);
-  }
+  // The six encounter spawns and the two gameplay triggers (return home,
+  // approach board) moved to scenes/factory.scene.toml (docs/scenes.md,
+  // stage 1); sm_game.cpp still owns when each trigger/interactable is
+  // active, overwriting the loader's default right after the scene builds.
 
   // The hall is the one space the countdown does not rearrange: on the final
   // lap it is lit but inert, and that is a palette and two triggers, not
