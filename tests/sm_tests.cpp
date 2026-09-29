@@ -579,7 +579,8 @@ void test_street_keeps_its_poles() {
         state.shifts_remaining = remaining;
 
         sm_scene scene{};
-        sm_build_street(scene, state);
+        const std::string scene_text = read_area_scene_text(SM_AREA_STREET);
+        CHECK(sm_build_area(scene, SM_AREA_STREET, state, scene_text) == RV_OK);
 
         // Five poles, always. A dead lamppost is not removed from the world.
         CHECK(scene.lamps.size() == 5);

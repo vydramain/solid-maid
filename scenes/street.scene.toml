@@ -1,0 +1,311 @@
+# The street's placements (docs/scenes.md, stage 1). Architecture — floors,
+# facades, the heating main, colliders — stays in src/sm_level_street.cpp;
+# this file holds the player start, the five lampposts, the enemy and brick
+# spawns, and the way into the factory, in the order sm_build_street used to
+# push them. Ground decals stay in C++ for now: their UV names are not yet in
+# sm_scene_file.cpp's SM_UV_NAMES table.
+
+[scene]
+format = 1
+
+# Out of the entrance, facing straight down the lane. There is exactly one
+# direction to walk and the route never branches.
+[[object]]
+id = "a064a727"
+name = "Player start"
+parent = ""
+kind = "mesh"
+position = [-1, 0, -3]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "player_start"
+
+# ── the five lampposts, courtyard outward: L1 is his own doorway, L5 hangs
+# over the gate. Which of them are lit is never stored here.
+[[object]]
+id = "88ec3881"
+name = "L1"
+parent = ""
+kind = "mesh"
+position = [-3.5999999, 0, 5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 0
+
+[[object]]
+id = "ec78821b"
+name = "L2"
+parent = ""
+kind = "mesh"
+position = [3.5999999, 0, 30]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 1
+
+[[object]]
+id = "0f95ead0"
+name = "L3"
+parent = ""
+kind = "mesh"
+position = [-3.70000005, 0, 60]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 2
+
+[[object]]
+id = "597c2d9f"
+name = "L4"
+parent = ""
+kind = "mesh"
+position = [-4.80000019, 0, 101]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 3
+
+[[object]]
+id = "ee32116b"
+name = "L5"
+parent = ""
+kind = "mesh"
+position = [-2.4000001, 0, 118.5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 4
+
+# ── encounters: where a body can legally stand. Which of these are used and
+# when is sm_encounters' business.
+[[object]]
+id = "ac053281"
+name = "Enemy spawn 1"
+parent = ""
+kind = "mesh"
+position = [-7.19999981, 0, 12]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "8d0f4dd1"
+name = "Enemy spawn 2"
+parent = ""
+kind = "mesh"
+position = [7.30000019, 0, 19.5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "8978fa41"
+name = "Enemy spawn 3"
+parent = ""
+kind = "mesh"
+position = [-7.5, 0, 31]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "15aed4ef"
+name = "Enemy spawn 4"
+parent = ""
+kind = "mesh"
+position = [6.9000001, 0, 36.5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "afb8d901"
+name = "Enemy spawn 5"
+parent = ""
+kind = "mesh"
+position = [-6.5, 0, 47]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "e9c9e70b"
+name = "Enemy spawn 6"
+parent = ""
+kind = "mesh"
+position = [7.0999999, 0, 55]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "6404011e"
+name = "Enemy spawn 7"
+parent = ""
+kind = "mesh"
+position = [-6.30000019, 0, 71.5]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "7514b355"
+name = "Enemy spawn 8"
+parent = ""
+kind = "mesh"
+position = [4.19999981, 0, 78]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "426a7375"
+name = "Enemy spawn 9"
+parent = ""
+kind = "mesh"
+position = [-4.5999999, 0, 88]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "74c2ea23"
+name = "Enemy spawn 10"
+parent = ""
+kind = "mesh"
+position = [3.79999995, 0, 99]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "650081f5"
+name = "Enemy spawn 11"
+parent = ""
+kind = "mesh"
+position = [-4.69999981, 0, 109]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "7d5ac2fb"
+name = "Enemy spawn 12"
+parent = ""
+kind = "mesh"
+position = [3.5999999, 0, 116]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+# Spare bricks along the route. The brick is never a limited resource.
+[[object]]
+id = "b55666bc"
+name = "Brick spawn 1"
+parent = ""
+kind = "mesh"
+position = [-2.5999999, 0.16, 16]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+[[object]]
+id = "d1e57aa8"
+name = "Brick spawn 2"
+parent = ""
+kind = "mesh"
+position = [2.9000001, 0.16, 40]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+[[object]]
+id = "5399d8cc"
+name = "Brick spawn 3"
+parent = ""
+kind = "mesh"
+position = [-2.20000005, 0.16, 64]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+[[object]]
+id = "f1d748b2"
+name = "Brick spawn 4"
+parent = ""
+kind = "mesh"
+position = [2.5999999, 0.16, 84]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+[[object]]
+id = "848d5ace"
+name = "Brick spawn 5"
+parent = ""
+kind = "mesh"
+position = [-2.79999995, 0.16, 106]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+# ── the way in: the checkpoint gap.
+[[object]]
+id = "2793ad3a"
+name = "Enter factory trigger"
+parent = ""
+kind = "mesh"
+position = [2.20000005, 0, 120.699997]
+rotation = [0, 0, 0]
+scale = [6.5999999, 0.3, 2.20000458]
+mesh = ""
+texture = ""
+sm_kind = "trigger"
+sm_trigger = "enter_factory"

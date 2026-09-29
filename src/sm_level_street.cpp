@@ -130,15 +130,12 @@ void add_ground_decal(sm_scene &out, float x, float z, float half,
   out.decals.push_back(decal);
 }
 
-void add_lamp(sm_scene &out, int index, float x, float z) {
-  sm_lamp lamp{};
-  lamp.base = rv_vec3{x, 0.0f, z};
-  lamp.index = index;
-  out.lamps.push_back(lamp);
-  // The pole is a solid object at every tier, lit or dead. The town keeps its
-  // posts and loses its light.
-  out.add_collider(x - 0.18f, z - 0.18f, x + 0.18f, z + 0.18f);
-}
+// The five lamppost positions, needed here only for their colliders: a pole is
+// a solid object at every tier, lit or dead (docs/scenes.md, stage 1 keeps
+// colliders in C++). The lamps themselves — which UV, which index — are
+// scenes/street.scene.toml's `sm_kind = "lamp"` objects, at the same x/z.
+constexpr float LAMP_X[5] = {-3.60f, 3.60f, -3.70f, -4.80f, -2.40f};
+constexpr float LAMP_Z[5] = {5.00f, 30.00f, 60.00f, 101.00f, 118.50f};
 
 } // namespace
 
@@ -151,11 +148,6 @@ void sm_build_street(sm_scene &out, const sm_countdown &state) {
   // Flat overcast is the ambient floor's justification: it is why the street is
   // never pitch black, on any tier, the final lap included.
   out.clear_colour = rv_color{30, 34, 42};
-
-  // Out of the entrance, facing straight down the lane. There is exactly one
-  // direction to walk and the route never branches.
-  out.player_start = rv_vec3{-1.0f, 0.0f, -3.0f};
-  out.player_yaw = 0.0f;
 
   // ── chunk A: the courtyard and the blocks ─────────────────────────────────
 
@@ -484,49 +476,18 @@ void sm_build_street(sm_scene &out, const sm_countdown &state) {
   // Authored order, read from the courtyard outward. L1 is his own doorway and
   // goes first; L5 hangs over the gate and is the last lamp burning in the
   // town. Which of them are lit is NEVER stored — sm_scene_render asks the
-  // countdown, by index.
-  add_lamp(out, 0, -3.60f, 5.00f);   // L1 — courtyard, outside the entrance
-  add_lamp(out, 1, 3.60f, 30.00f);   // L2 — mid chunk A
-  add_lamp(out, 2, -3.70f, 60.00f);  // L3 — the seam
-  add_lamp(out, 3, -4.80f, 101.00f); // L4 — mid chunk B
-  add_lamp(out, 4, -2.40f, 118.50f); // L5 — over the factory gate
+  // countdown, by index. The lamp objects themselves are
+  // scenes/street.scene.toml's `sm_kind = "lamp"`; only their poles, which
+  // never come down, stay here as colliders.
+  for (int i = 0; i < 5; ++i) {
+    out.add_collider(LAMP_X[i] - 0.18f, LAMP_Z[i] - 0.18f, LAMP_X[i] + 0.18f,
+                     LAMP_Z[i] + 0.18f);
+  }
 
-  // ── encounters ────────────────────────────────────────────────────────────
+  // ── encounters, spare bricks, the way in ─────────────────────────────────
   //
-  // Off the centre line, in the alcove and behind the props, so a fight starts
-  // beside the player rather than in front of them. Which of these are used and
-  // when is sm_encounters' business; this file only says where a body can
-  // legally stand.
-  {
-    const float sx[12] = {-7.20f, 7.30f, -7.50f, 6.90f, -6.50f, 7.10f,
-                          -6.30f, 4.20f, -4.60f, 3.80f, -4.70f, 3.60f};
-    const float sz[12] = {12.0f, 19.5f, 31.0f, 36.5f, 47.0f,  55.0f,
-                          71.5f, 78.0f, 88.0f, 99.0f, 109.0f, 116.0f};
-    for (int i = 0; i < 12; ++i)
-      out.enemy_spawns.push_back(rv_vec3{sx[i], 0.0f, sz[i]});
-  }
-
-  // Spare bricks along the route. The brick is never a limited resource — the
-  // world always has more (docs/mechanics.md).
-  {
-    const float bx[5] = {-2.60f, 2.90f, -2.20f, 2.60f, -2.80f};
-    const float bz[5] = {16.0f, 40.0f, 64.0f, 84.0f, 106.0f};
-    for (int i = 0; i < 5; ++i) {
-      out.brick_spawns.push_back(rv_vec3{bx[i], 0.16f, bz[i]});
-    }
-  }
-
-  // ── the way in ────────────────────────────────────────────────────────────
-  {
-    sm_trigger enter{};
-    enter.area.x0 = -1.10f;
-    enter.area.z0 = 119.60f;
-    enter.area.x1 = 5.50f;
-    enter.area.z1 = 121.80f;
-    enter.id = SM_TRIGGER_ENTER_FACTORY;
-    enter.active = true;
-    out.triggers.push_back(enter);
-  }
+  // Enemy spawns, brick spawns and the enter_factory trigger are all
+  // scenes/street.scene.toml placements now (docs/scenes.md, stage 1).
 
   // The final lap walks the identical route with every lamp dead. Nothing in
   // the geometry knows about it, which is the point: the town is not hostile,
