@@ -8,6 +8,8 @@
 #include "pdk/rv_err.h"
 #include "pdklib/rv_textures/rv_mppctex.hpp"
 
+#include "sm_scene.hpp"
+
 namespace solidmaid {
 namespace {
 
@@ -49,6 +51,15 @@ constexpr sm_tex_desc SM_TEXTURES[SM_TEX_COUNT] = {
     {"hands.mppctex", true},
     {"hud.mppctex", false},
     {"font.mppctex", false},
+};
+
+// One scene resource per sm_area (docs/scenes.md), read once at load().
+// Indexed by sm_area, not looped over SM_TEX_COUNT-style, since there are
+// only three and each has a fixed slot in scene_texts_.
+constexpr const char *SM_SCENE_RESOURCES[3] = {
+    "home.scene.toml",
+    "street.scene.toml",
+    "factory.scene.toml",
 };
 
 // docs/art-and-audio.md: each tier "drops a little saturation and one warm hue
@@ -304,7 +315,23 @@ int64_t sm_assets::load(rv_pdko *pdk) {
     }
   }
 
+  // Scene text. Absent is allowed (areas move to scene files one at a time)
+  // and just leaves that slot empty; a malformed disc's *.scene.toml would
+  // fail in sm_scene_file_parse when a builder actually asks for it, not here.
+  for (int i = 0; i < 3; ++i) {
+    if (read_resource(cd, SM_SCENE_RESOURCES[i], bytes)) {
+      scene_texts_[i].assign(reinterpret_cast<const char *>(bytes.data()),
+                              bytes.size());
+    }
+  }
+
   return RV_OK;
+}
+
+std::string_view sm_assets::scene_text(sm_area area) const {
+  if (area < 0 || area >= 3)
+    return {};
+  return scene_texts_[area];
 }
 
 void sm_assets::unload() {
@@ -329,6 +356,8 @@ void sm_assets::unload() {
       slot.palettes[tier] = 0;
   }
   video_bytes_ = 0;
+  for (auto &text : scene_texts_)
+    text.clear();
 }
 
 sm_texref sm_assets::ref(sm_tex_id id, int tier) const {

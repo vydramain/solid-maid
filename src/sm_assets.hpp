@@ -16,6 +16,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 #include "pdk/rv_pdko.h"
@@ -24,6 +25,10 @@
 #include "sm_gfx.hpp"
 
 namespace solidmaid {
+
+// sm_area is defined in sm_scene.hpp, which includes this header; forward
+// declared here (matching underlying type) to avoid the include cycle.
+enum sm_area : int;
 
 enum sm_tex_id : int {
   SM_TEX_HOME_WALLS = 0,
@@ -75,6 +80,12 @@ public:
   int64_t video_bytes() const { return video_bytes_; }
   int missing() const { return missing_; }
 
+  // An area's scene text, read once at load() (docs/scenes.md). Empty when
+  // the disc has no scene resource for it yet — areas are moved to scene
+  // files one at a time, and an absent one must still boot and draw exactly
+  // as its C++ builder alone would.
+  std::string_view scene_text(sm_area area) const;
+
 private:
   struct sm_tex_slot {
     int64_t texels = 0;
@@ -88,6 +99,7 @@ private:
   sm_tex_slot slots_[SM_TEX_COUNT]{};
   int64_t video_bytes_ = 0;
   int missing_ = 0;
+  std::string scene_texts_[3];
 };
 
 // The SM_TEX_* whose SM_TEXTURES resource matches `name`, or SM_TEX_COUNT if
