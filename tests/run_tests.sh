@@ -33,6 +33,7 @@ g++ -std=c++23 -Wall -Wextra -Werror -g -O1 \
     "$DISC_DIR/src/sm_state.cpp" \
     "$DISC_DIR/src/sm_assets.cpp" \
     "$DISC_DIR/src/sm_scene.cpp" \
+    "$DISC_DIR/src/sm_scene_file.cpp" \
     "$DISC_DIR/src/sm_enemy.cpp" \
     "$DISC_DIR/src/sm_combat.cpp" \
     "$DISC_DIR/src/sm_sound.cpp" \

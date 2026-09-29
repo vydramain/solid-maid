@@ -108,6 +108,15 @@ bool read_resource(rv_cd *cd, const char *name,
 
 } // namespace
 
+sm_tex_id sm_assets_texture_by_resource(std::string_view name) {
+  for (int i = 0; i < SM_TEX_COUNT; ++i) {
+    if (name == SM_TEXTURES[i].resource) {
+      return static_cast<sm_tex_id>(i);
+    }
+  }
+  return SM_TEX_COUNT;
+}
+
 uint16_t sm_palette_tier_entry(uint16_t entry, int tier) {
   // A NEGATIVE tier means untiered: the authored image, byte for byte, and the
   // only way to get it. That is what the HUD, the font, the light pool and the

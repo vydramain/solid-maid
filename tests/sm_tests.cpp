@@ -11,8 +11,10 @@
 #include <string>
 
 #include "sm_assets.hpp"
+#include "sm_atlas.hpp"
 #include "sm_enemy.hpp"
 #include "sm_scene.hpp"
+#include "sm_scene_file.hpp"
 #include "sm_state.hpp"
 #include "sm_text.hpp"
 
@@ -590,6 +592,204 @@ void test_factory_offers_the_work_and_the_ending() {
     CHECK(board); // the final lap's only objective
 }
 
+// ── the scene file loader ────────────────────────────────────────────────────
+
+void test_scene_file_parses_every_kind() {
+    CASE("scene file: one object per sm_kind, and a window that excludes one");
+
+    const char* text = R"(
+[scene]
+format = 1
+
+[[object]]
+id = "b1"
+kind = "mesh"
+position = [1, 2, 3]
+rotation = [0, 0, 0]
+scale = [4, 6, 1]
+mesh = ""
+texture = "items.mppctex"
+sm_kind = "billboard"
+sm_uv = "BRICK_WORLD"
+sm_tint = [10, 20, 30]
+
+[[object]]
+id = "d1"
+kind = "mesh"
+position = [5, 0.1, 7]
+rotation = [0, 0, 0]
+scale = [8, 1, 8]
+mesh = ""
+texture = "items.mppctex"
+sm_kind = "decal"
+sm_uv = "PIPE_WORLD"
+
+[[object]]
+id = "t1"
+kind = "mesh"
+position = [0, 0, 0]
+rotation = [0, 0, 0]
+scale = [4, 1, 6]
+mesh = ""
+texture = ""
+sm_kind = "trigger"
+sm_trigger = "leave_home"
+
+[[object]]
+id = "i1"
+kind = "mesh"
+position = [2, 0, 2]
+rotation = [0, 0, 0]
+scale = [3, 1, 1]
+mesh = ""
+texture = ""
+sm_kind = "interactable"
+sm_interact = "brick"
+
+[[object]]
+id = "l1"
+kind = "mesh"
+position = [10, 0, 10]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "lamp"
+sm_index = 2
+
+[[object]]
+id = "e1"
+kind = "mesh"
+position = [1, 1, 1]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "enemy_spawn"
+
+[[object]]
+id = "k1"
+kind = "mesh"
+position = [2, 2, 2]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "brick_spawn"
+
+[[object]]
+id = "p1"
+kind = "mesh"
+position = [0, 0, 5]
+rotation = [0, 45, 0]
+scale = [0.3, 0.3, 0.3]
+mesh = ""
+texture = ""
+sm_kind = "player_start"
+
+[[object]]
+id = "x1"
+kind = "mesh"
+position = [9, 9, 9]
+rotation = [0, 0, 0]
+scale = [1, 1, 1]
+mesh = ""
+texture = ""
+sm_kind = "billboard"
+sm_min_shifts = 5
+sm_max_shifts = 5
+)";
+
+    sm_scene scene{};
+    CHECK(sm_scene_file_parse(text, "test", 3, scene) == 0);
+
+    CHECK(scene.billboards.size() == 1);
+    if (scene.billboards.size() == 1) {
+        const sm_billboard& b = scene.billboards[0];
+        CHECK(b.centre.x == 1 && b.centre.y == 2 && b.centre.z == 3);
+        CHECK(b.half_width == 2);
+        CHECK(b.half_height == 3);
+        CHECK(b.texture == SM_TEX_ITEMS);
+        CHECK(b.uv.u0 == SM_UV_BRICK_WORLD.u0 && b.uv.v0 == SM_UV_BRICK_WORLD.v0);
+        CHECK(b.tint.r == 10 && b.tint.g == 20 && b.tint.b == 30);
+    }
+
+    CHECK(scene.decals.size() == 1);
+    if (scene.decals.size() == 1) {
+        const sm_decal& d = scene.decals[0];
+        CHECK(d.centre.x == 5 && d.centre.y == 0.1f && d.centre.z == 7);
+        CHECK(d.half_size == 4);
+        CHECK(d.y == 0.1f);
+        CHECK(d.texture == SM_TEX_ITEMS);
+        CHECK(d.uv.u0 == SM_UV_PIPE_WORLD.u0 && d.uv.v0 == SM_UV_PIPE_WORLD.v0);
+    }
+
+    CHECK(scene.triggers.size() == 1);
+    if (scene.triggers.size() == 1) {
+        const sm_trigger& t = scene.triggers[0];
+        CHECK(t.area.x0 == -2 && t.area.x1 == 2);
+        CHECK(t.area.z0 == -3 && t.area.z1 == 3);
+        CHECK(t.id == SM_TRIGGER_LEAVE_HOME);
+        CHECK(t.active);
+    }
+
+    CHECK(scene.interactables.size() == 1);
+    if (scene.interactables.size() == 1) {
+        const sm_interactable& i = scene.interactables[0];
+        CHECK(i.position.x == 2 && i.position.z == 2);
+        CHECK(i.kind == SM_INTERACT_BRICK);
+        CHECK(i.radius == 1.5f);
+        CHECK(i.active);
+    }
+
+    CHECK(scene.lamps.size() == 1);
+    if (scene.lamps.size() == 1) {
+        const sm_lamp& l = scene.lamps[0];
+        CHECK(l.base.x == 10 && l.base.z == 10);
+        CHECK(l.index == 2);
+    }
+
+    CHECK(scene.enemy_spawns.size() == 1);
+    if (scene.enemy_spawns.size() == 1) {
+        CHECK(scene.enemy_spawns[0].x == 1 && scene.enemy_spawns[0].y == 1 && scene.enemy_spawns[0].z == 1);
+    }
+
+    CHECK(scene.brick_spawns.size() == 1);
+    if (scene.brick_spawns.size() == 1) {
+        CHECK(scene.brick_spawns[0].x == 2 && scene.brick_spawns[0].y == 2 && scene.brick_spawns[0].z == 2);
+    }
+
+    CHECK(scene.player_start.x == 0 && scene.player_start.y == 0 && scene.player_start.z == 5);
+    // rotation.y is degrees (rv_scene.hpp); player_yaw is radians (sm_player.cpp).
+    const float expected_yaw = 45.0f * 3.14159265358979323846f / 180.0f;
+    CHECK(std::fabs(scene.player_yaw - expected_yaw) < 1e-5f);
+
+    // x1's window is [5, 5]; shifts_remaining = 3 falls outside it.
+    CHECK(scene.billboards.size() == 1);
+}
+
+void test_scene_file_rejects_unknown_kind() {
+    CASE("scene file: an unknown sm_kind is fatal, not skipped");
+
+    const char* text = R"(
+[scene]
+format = 1
+
+[[object]]
+id = "u1"
+kind = "mesh"
+position = [0, 0, 0]
+rotation = [0, 0, 0]
+scale = [1, 1, 1]
+mesh = ""
+texture = ""
+sm_kind = "spaceship"
+)";
+
+    sm_scene scene{};
+    CHECK(sm_scene_file_parse(text, "test", 0, scene) < 0);
+}
+
 }  // namespace
 
 int main() {
@@ -617,6 +817,9 @@ int main() {
     test_home_dresses_to_the_countdown();
     test_street_keeps_its_poles();
     test_factory_offers_the_work_and_the_ending();
+
+    test_scene_file_parses_every_kind();
+    test_scene_file_rejects_unknown_kind();
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

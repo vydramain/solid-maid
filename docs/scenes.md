@@ -63,7 +63,7 @@ generated wall pieces around a doorway.
 | `sm_lamp`               | `mesh` (`mesh=""`) | position = base; scale = 0.3 marker              | atlas resource name | `sm_kind = "lamp"`, `sm_index` (0..4, extinguish order)|
 | `enemy_spawns[i]`       | `mesh` (`mesh=""`) | position; scale = 0.3 marker                     | (empty) | `sm_kind = "enemy_spawn"`                              |
 | `brick_spawns[i]`       | `mesh` (`mesh=""`) | position; scale = 0.3 marker                     | (empty) | `sm_kind = "brick_spawn"`                              |
-| player start/yaw        | `mesh` (`mesh=""`) | position = player_start; rotation.y = player_yaw (degrees); scale = 0.3 marker | (empty) | `sm_kind = "player_start"`                             |
+| player start/yaw        | `mesh` (`mesh=""`) | position = player_start; rotation.y (degrees) -> player_yaw (radians), no sign flip; scale = 0.3 marker | (empty) | `sm_kind = "player_start"`                             |
 
 Every placement object also carries `sm_min_shifts` / `sm_max_shifts`
 (inclusive `shifts_remaining` bounds; absent = always present). This is the

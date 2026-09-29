@@ -16,6 +16,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string_view>
 
 #include "pdk/rv_pdko.h"
 
@@ -88,6 +89,11 @@ private:
   int64_t video_bytes_ = 0;
   int missing_ = 0;
 };
+
+// The SM_TEX_* whose SM_TEXTURES resource matches `name`, or SM_TEX_COUNT if
+// none does. Exposed so a scene file can name a texture by its disc resource
+// without duplicating sm_assets.cpp's table (sm_scene_file.cpp).
+sm_tex_id sm_assets_texture_by_resource(std::string_view name);
 
 // Derive tier `tier`'s version of one 15-bit palette entry. Exposed for the
 // unit tests, which pin the two properties that matter: an opaque colour never
