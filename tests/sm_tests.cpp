@@ -632,7 +632,7 @@ void test_scene_file_parses_every_kind() {
 
     const char* text = R"(
 [scene]
-format = 1
+version = "0.3"
 
 [[object]]
 id = "b1"
@@ -806,7 +806,7 @@ void test_scene_file_rejects_unknown_kind() {
 
     const char* text = R"(
 [scene]
-format = 1
+version = "0.3"
 
 [[object]]
 id = "u1"

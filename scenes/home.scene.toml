@@ -4,7 +4,7 @@
 # start move here, in the order sm_build_home used to push them.
 
 [scene]
-format = 1
+version = "0.3"
 
 [[object]]
 id = "2df9f90c"

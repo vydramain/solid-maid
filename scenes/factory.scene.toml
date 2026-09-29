@@ -6,7 +6,7 @@
 # to push them.
 
 [scene]
-format = 1
+version = "0.3"
 
 [[object]]
 id = "a3b1799d"

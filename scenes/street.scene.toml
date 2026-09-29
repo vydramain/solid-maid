@@ -5,7 +5,7 @@
 # sm_build_street used to push them.
 
 [scene]
-format = 1
+version = "0.3"
 
 # Out of the entrance, facing straight down the lane. There is exactly one
 # direction to walk and the route never branches.
