@@ -18,6 +18,9 @@ output.log
 # Sound dump left by a headless run
 sdlaudio.raw
 
+# Baked from assets/snd/*.wav by the burner; not the source
+assets/snd/*.pcm
+
 # Editor / IDE
 .vscode/
 .idea/

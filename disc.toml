@@ -20,13 +20,15 @@ sources = ["src/*.cpp"]
 # stipple either way, and 16 entries dither it as well as 256 would. One format
 # for the whole disc also keeps the darkening ramp to one code path: six palettes
 # derived from the tier-0 one, 32 bytes each.
-# Sound. The console takes naked sample bytes — rv_ca::sound_asset_write is
-# handed a pointer and a length — and the toolchain has no audio baker, so these
-# ship as headerless raw S16LE mono at 44 100 Hz and are copied in verbatim.
-# tools/prep_audio.py produces them from assets/sound/; the .wav beside each one
-# is the editable twin and is deliberately NOT packed.
+# Sound. The .wav in assets/snd/ is the source; the burner bakes each one with
+# mppcbaker into a headerless raw S16LE mono 44 100 Hz .pcm on the disc, which
+# is what rv_ca::sound_asset_write expects. tools/prep_audio.py produces the
+# .wav pairs from assets/sound/.
+[sounds]
+files = ["assets/snd/*.wav"]
+
 [assets]
-files = ["assets/snd/*.pcm", "scenes/*.scene.toml"]
+files = ["scenes/*.scene.toml"]
 
 [textures]
 files = ["assets/tex/*.png"]
