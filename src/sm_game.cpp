@@ -492,7 +492,15 @@ void sm_game::enter_area(sm_area area) {
                  phase_name(state_.phase), state_.shifts_remaining,
                  state_.tier(), state_.apartment_state(), state_.lamps_lit());
   }
-  sm_build_area(scene_, area, state_);
+  // A scene file that fails to parse is fatal, same as a malformed texture
+  // (sm_assets.cpp): there is nowhere sane to keep playing a half-built area.
+  const int64_t scene_rc =
+      sm_build_area(scene_, area, state_, assets_->scene_text(area));
+  if (scene_rc < 0) {
+    std::fprintf(stderr, "[play] fatal: %s scene failed to parse (rc=%lld)\n",
+                 phase_name(state_.phase), static_cast<long long>(scene_rc));
+    std::abort();
+  }
 
   player_.reset(scene_.player_start, scene_.player_yaw);
 

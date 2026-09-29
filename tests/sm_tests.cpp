@@ -8,7 +8,11 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <fstream>
+#include <sstream>
 #include <string>
+
+#include "pdk/rv_err.h"
 
 #include "sm_assets.hpp"
 #include "sm_atlas.hpp"
@@ -17,6 +21,10 @@
 #include "sm_scene_file.hpp"
 #include "sm_state.hpp"
 #include "sm_text.hpp"
+
+#ifndef SM_DISC_DIR
+#define SM_DISC_DIR "."
+#endif
 
 namespace {
 
@@ -462,6 +470,27 @@ void test_line_of_sight() {
 
 // ── the areas ─────────────────────────────────────────────────────────────────
 
+// Same three resource names sm_assets.cpp's SM_SCENE_RESOURCES uses.
+const char* area_scene_name(sm_area area) {
+    switch (area) {
+    case SM_AREA_STREET: return "street.scene.toml";
+    case SM_AREA_FACTORY: return "factory.scene.toml";
+    case SM_AREA_HOME:
+    default: return "home.scene.toml";
+    }
+}
+
+// Reads scenes/<area>.scene.toml from the disc source tree, or "" if it is
+// not there yet — sm_build_area treats an empty text as "no placements".
+std::string read_area_scene_text(sm_area area) {
+    const std::string path = std::string(SM_DISC_DIR) + "/scenes/" + area_scene_name(area);
+    std::ifstream file(path, std::ios::binary);
+    if (!file) return "";
+    std::ostringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
+}
+
 void test_areas_are_buildable_at_every_tier() {
     CASE("world: every area builds at every tier, with a usable start");
 
@@ -471,7 +500,8 @@ void test_areas_are_buildable_at_every_tier() {
 
         for (sm_area area : {SM_AREA_HOME, SM_AREA_STREET, SM_AREA_FACTORY}) {
             sm_scene scene{};
-            sm_build_area(scene, area, state);
+            const std::string scene_text = read_area_scene_text(area);
+            CHECK(sm_build_area(scene, area, state, scene_text) == RV_OK);
 
             CHECK(!scene.surfaces.empty());
             CHECK(!scene.colliders.empty());

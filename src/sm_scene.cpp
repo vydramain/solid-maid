@@ -22,7 +22,10 @@
 
 #include <cmath>
 
+#include "pdk/rv_err.h"
+
 #include "sm_atlas.hpp"
+#include "sm_scene_file.hpp"
 
 namespace solidmaid {
 namespace {
@@ -454,19 +457,28 @@ void sm_scene::add_collider(float x0, float z0, float x1, float z1) {
 // ── building
 // ──────────────────────────────────────────────────────────────────
 
-void sm_build_area(sm_scene &out, sm_area area, const sm_countdown &state) {
+int64_t sm_build_area(sm_scene &out, sm_area area, const sm_countdown &state,
+                      std::string_view scene_text) {
+  // Same three resource names sm_assets.cpp's SM_SCENE_RESOURCES uses; that
+  // table lives in an anonymous namespace there and is not reachable here.
+  const char *origin = "home.scene.toml";
   switch (area) {
   case SM_AREA_STREET:
     sm_build_street(out, state);
-    return;
+    origin = "street.scene.toml";
+    break;
   case SM_AREA_FACTORY:
     sm_build_factory(out, state);
-    return;
+    origin = "factory.scene.toml";
+    break;
   case SM_AREA_HOME:
   default:
     sm_build_home(out, state);
-    return;
+    break;
   }
+  if (scene_text.empty())
+    return RV_OK;
+  return sm_scene_file_parse(scene_text, origin, state.shifts_remaining, out);
 }
 
 // ── drawing

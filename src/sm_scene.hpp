@@ -170,7 +170,12 @@ struct sm_scene {
 void sm_build_home(sm_scene &out, const sm_countdown &state);
 void sm_build_street(sm_scene &out, const sm_countdown &state);
 void sm_build_factory(sm_scene &out, const sm_countdown &state);
-void sm_build_area(sm_scene &out, sm_area area, const sm_countdown &state);
+
+// Builds `area`, then, if `scene_text` is non-empty, parses it and appends its
+// placements (sm_scene_file_parse). Returns RV_OK, or the parser's negative
+// rv_err — a scene that fails to parse is fatal, same as a malformed texture.
+int64_t sm_build_area(sm_scene &out, sm_area area, const sm_countdown &state,
+                      std::string_view scene_text);
 
 // ── drawing
 // ───────────────────────────────────────────────────────────────────
