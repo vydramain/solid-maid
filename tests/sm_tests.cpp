@@ -21,6 +21,7 @@
 #include "sm_assets.hpp"
 #include "sm_atlas.hpp"
 #include "sm_enemy.hpp"
+#include "sm_perf.hpp"
 #include "sm_scene.hpp"
 #include "sm_scene_file.hpp"
 #include "sm_sound.hpp"
@@ -1104,6 +1105,75 @@ void test_music_never_touches_sound_ram() {
     CHECK(mus == 0);
 }
 
+// ── the frame-time window ─────────────────────────────────────────────────────
+// sm_frame_window keeps the last 600 samples (ms). p99 is nearest-rank over the
+// window: sort ascending, take the sample at 1-based rank ceil(0.99 * n),
+// i.e. rank (99 * n + 98) / 100 in integers. Empty window: p99 and share are 0.
+// skip(n) makes the next n add() calls no-ops (area-entry warm-up);
+// reset() empties the window and cancels any pending warm-up.
+
+void test_frame_window_empty() {
+    CASE("perf: an empty window reports zero");
+    sm_frame_window w;
+    CHECK(w.count() == 0);
+    CHECK(w.p99() == 0.0f);
+    CHECK(w.over_share(5.5f) == 0.0f);
+}
+
+void test_frame_window_p99_nearest_rank() {
+    CASE("perf: p99 is the nearest-rank 99th percentile");
+    sm_frame_window w;
+    for (int i = 100; i >= 1; --i) w.add(static_cast<float>(i));  // unsorted on purpose
+    CHECK(w.count() == 100);
+    CHECK(w.p99() == 99.0f);
+    w.reset();
+    w.add(7.0f);
+    CHECK(w.p99() == 7.0f);
+    w.reset();
+    for (int i = 1; i <= 600; ++i) w.add(static_cast<float>(i));
+    CHECK(w.p99() == 594.0f);  // ceil(0.99 * 600) = 594
+}
+
+void test_frame_window_keeps_last_600() {
+    CASE("perf: the window keeps only the last 600 samples");
+    sm_frame_window w;
+    for (int i = 1; i <= 700; ++i) w.add(static_cast<float>(i));
+    CHECK(w.count() == 600);
+    CHECK(w.p99() == 694.0f);                // samples 101..700, rank 594 -> 101 + 593
+    CHECK(w.over_share(100.0f) == 1.0f);     // 1..100 fell out of the window
+}
+
+void test_frame_window_warmup() {
+    CASE("perf: samples during warm-up are ignored");
+    sm_frame_window w;
+    w.skip(180);
+    for (int i = 0; i < 180; ++i) w.add(1000.0f);
+    CHECK(w.count() == 0);
+    CHECK(w.p99() == 0.0f);
+    w.add(2.0f);
+    CHECK(w.count() == 1);
+    CHECK(w.p99() == 2.0f);
+    w.reset();
+    w.skip(3);
+    w.add(1.0f);
+    w.reset();  // reset cancels the warm-up
+    w.add(4.0f);
+    CHECK(w.count() == 1);
+    CHECK(w.p99() == 4.0f);
+}
+
+void test_frame_window_over_share() {
+    CASE("perf: over_share counts samples strictly above the limit");
+    sm_frame_window w;
+    w.add(16.7f);
+    w.add(16.7f);
+    w.add(20.0f);
+    w.add(10.0f);
+    CHECK(w.over_share(16.7f) == 0.25f);  // equal to the limit is not over
+    CHECK(w.over_share(20.0f) == 0.0f);
+    CHECK(w.over_share(0.0f) == 1.0f);
+}
+
 }  // namespace
 
 int main() {
@@ -1145,6 +1215,11 @@ int main() {
     test_music_refused_queue_keeps_position();
     test_music_max_bars_and_stop();
     test_music_never_touches_sound_ram();
+    test_frame_window_empty();
+    test_frame_window_p99_nearest_rank();
+    test_frame_window_keeps_last_600();
+    test_frame_window_warmup();
+    test_frame_window_over_share();
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

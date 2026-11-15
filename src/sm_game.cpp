@@ -485,6 +485,11 @@ void sm_game::initialize(rv_pdko *pdk, sm_assets &assets, sm_gfx &gfx,
 
 void sm_game::enter_area(sm_area area) {
   area_ = area;
+  // The first 3 s of an area pay for loading it, not for playing it.
+  work_ms_.reset();
+  ivl_ms_.reset();
+  work_ms_.skip(180);
+  ivl_ms_.skip(180);
   if (autopilot_.enabled()) {
     std::fprintf(stderr,
                  "[play] enter %s  shifts_remaining=%d tier=%d apartment=%d "
@@ -905,9 +910,15 @@ void sm_game::update_assembly(const sm_input &input, float dt) {
 }
 
 void sm_game::update(const sm_input &input, float dt) {
+  const auto now = std::chrono::steady_clock::now();
+  if (have_work_start_)
+    ivl_ms_.add(std::chrono::duration<float, std::milli>(now - work_start_)
+                    .count());
+  work_start_ = now;
+  have_work_start_ = true;
+
   if (dt > 0.1f)
     dt = 0.1f; // a stalled frame must not teleport anything
-  last_dt_ = dt;
   mode_time_ += dt;
   title_pulse_ += dt;
 
@@ -1247,7 +1258,8 @@ void sm_game::render() {
     debug.assembly_step = state_.assembly_step;
     debug.missing_textures = assets_->missing();
     debug.video_bytes = assets_->video_bytes();
-    debug.dt = last_dt_;
+    debug.work_p99_ms = work_ms_.p99();
+    debug.ivl_over_pct = ivl_ms_.over_share(16.7f) * 100.0f;
     debug.raw_buttons = last_input_.raw_buttons;
     debug.left_trigger = last_input_.raw_left_trigger;
     debug.right_trigger = last_input_.raw_right_trigger;
@@ -1255,6 +1267,18 @@ void sm_game::render() {
   }
 
   gfx_->end();
+
+  if (have_work_start_) {
+    work_ms_.add(std::chrono::duration<float, std::milli>(
+                     std::chrono::steady_clock::now() - work_start_)
+                     .count());
+    if (autopilot_.enabled() && ++perf_frames_ % 600 == 0)
+      std::fprintf(stderr, "[perf] area=%s work_p99=%.2f ivl_over=%.1f%%\n",
+                   area_ == SM_AREA_HOME     ? "home"
+                   : area_ == SM_AREA_STREET ? "street"
+                                             : "factory",
+                   work_ms_.p99(), ivl_ms_.over_share(16.7f) * 100.0f);
+  }
 }
 
 void sm_game::shutdown() {

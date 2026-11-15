@@ -600,13 +600,15 @@ void sm_ui_draw_debug(sm_gfx &gfx, const sm_assets &assets,
                 "PHASE %d  STEP %d\n"
                 "MISSING TEX %d\n"
                 "VRAM %lld B\n"
-                "DT %d MS",
+                "WORK P99 %.1f MS\n"
+                "IVL >16.7 %.1f%%",
                 model.primitives, model.capacity, model.dropped, model.enemies,
                 model.hp, model.tier, model.shifts_remaining,
                 static_cast<int>(model.phase), model.assembly_step,
                 model.missing_textures,
                 static_cast<long long>(model.video_bytes),
-                static_cast<int>(model.dt * 1000.0f + 0.5f));
+                static_cast<double>(model.work_p99_ms),
+                static_cast<double>(model.ivl_over_pct));
 
   // Over the HUD, under the fade: a dropped-primitive count is worth reading
   // through a transition.

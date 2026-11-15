@@ -11,6 +11,7 @@
 // does.
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 #include <vector>
 
@@ -23,6 +24,7 @@
 #include "sm_enemy.hpp"
 #include "sm_gfx.hpp"
 #include "sm_input.hpp"
+#include "sm_perf.hpp"
 #include "sm_player.hpp"
 #include "sm_scene.hpp"
 #include "sm_sound.hpp"
@@ -171,7 +173,14 @@ private:
   rv_pdklib::rv_vec3 step_from_{};
   float step_distance_ = 0.0f;
 
-  float last_dt_ = 0.0f;
+  // Frame timing: WORK is update start -> render end, IVL is update start ->
+  // the next update start. Wall-clock only; nothing here feeds the game.
+  std::chrono::steady_clock::time_point work_start_{};
+  bool have_work_start_ = false;
+  sm_frame_window work_ms_{};
+  sm_frame_window ivl_ms_{};
+  int perf_frames_ = 0;
+
   sm_input last_input_{};
   const rv_istate *injected_ = nullptr;
 };

@@ -84,7 +84,8 @@ struct sm_debug_model {
   int assembly_step = 0;
   int missing_textures = 0;
   int64_t video_bytes = 0;
-  float dt = 0.0f;
+  float work_p99_ms = 0.0f;  // p99 of update start -> render end
+  float ivl_over_pct = 0.0f; // share of frame intervals > 16.7 ms
 
   // Live pad state, so a mis-mapped controller identifies itself.
   uint64_t raw_buttons = 0;
