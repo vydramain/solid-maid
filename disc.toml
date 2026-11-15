@@ -31,6 +31,13 @@ files = ["scenes/*.scene.toml", "assets/snd/*.wav", "assets/tex/*.png"]
 [assets.texture]
 format = "idx4"
 
+# On a phone the pad shows the left stick (move), the right stick (look), LT and RT (swing the left and
+# right hand), A (confirm), B (cancel), Menu (hold to restart the game) and View (debug overlay). Bumpers,
+# D-pad, trackpads, rear buttons and gyro are hidden. Because the pad reports triggers, the face buttons do
+# not stand in for the hands (src/sm_input.cpp).
+[touch_pad]
+show = ["sticks", "triggers", "face", "menu"]
+
 # Sound RAM. The resident bank sm_sound.cpp loads — two one-bar music slots,
 # the two shared footstep slots and eighteen effects — is 1 016 398 bytes.
 # 3dmppc v0.0 gave every disc 1 MiB of sound RAM; from v0.2 the reference
