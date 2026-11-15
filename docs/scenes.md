@@ -1,9 +1,16 @@
 # Solidmaid — scene files
 
-How an area's placements move out of C++ and into data, in two stages. This is
-the plan for the move, not a description of a shipped feature: today every
-placement in `sm_level_home.cpp`, `sm_level_street.cpp` and
-`sm_level_factory.cpp` is still code.
+How an area's placements move out of C++ and into data, in two stages. Stage 1
+is shipped: `scenes/{home,street,factory}.scene.toml` hold the placements and
+the builders read them. Stage 2 is still only a plan.
+
+The files are in the console's form 2.0 (`[scene] version = "2.5"`): each
+placement is an `[[object]]` with `id` and `parent` and the disc's `sm_*` keys
+(`sm_kind`, `sm_texture`, `sm_uv`, ...), plus `[[component]]` tables for its
+`name` and its `transform` (position, rotation, scale). The sections below
+say `texture`, `position` and the like for the object's data; in the files the
+texture is the object's `sm_texture` key and the numbers are in the `transform`
+component.
 
 ## What a scene file is for this game
 

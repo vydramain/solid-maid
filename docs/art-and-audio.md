@@ -11,9 +11,9 @@ contractually enforced**: the pools answer `RV_ERR_NOMEM` when they run out, and
 | Frame | 320×240, 16-bit + ordered dithering | — |
 | Texture formats | 4-bit / 8-bit paletted (no filtering) + 15-bit direct | yes |
 | Max texture | 256×256 | yes, at upload and at pack time |
-| Video RAM | 1 MB | yes |
-| Primitives | 4096 per frame | yes |
-| **Sound RAM** | **512 KB** | **yes** |
+| Video RAM | 1 MB console default; this disc asks for 384 KiB (`disc.toml`) | yes |
+| Primitives | 4096 per frame console default; this disc asks for 2048 | yes |
+| **Sound RAM** | **1 MiB** (the disc states it in `[budget.pcca]`) | **yes** |
 | Sound format | **raw PCM, S16LE mono, 44 100 Hz** | fixed |
 | Voices | 24 | yes |
 | Main RAM | 2 MB | **no** — honoured voluntarily |
@@ -161,9 +161,8 @@ darkening ramp is free.
 
 - The source is the PNG in `assets/tex/`, edited directly in any image editor
   (the 3dmppc-editor shows these PNGs as the disc's texture assets). At build
-  time `mppcbaker` reads `disc.toml`'s `[textures]` entry and bakes each PNG
-  into the `.mppctex` the console loads; the build map lets you trace which PNG
-  produced which disc texture. The UV rectangles each atlas is cut into are
+  time `mppctexbaker` bakes each PNG that `disc.toml`'s `[assets]` lists into the
+  `.mppctex` the console loads (every texture is IDX4, set by `[assets.texture]`). The UV rectangles each atlas is cut into are
   fixed in `src/sm_atlas.hpp` — editing a PNG's cell layout without updating
   that file breaks the mapping onto geometry.
 - Author at final resolution. There is **no filtering** — a downscale is a
@@ -181,6 +180,12 @@ darkening ramp is free.
 ## Audio — read this before writing a single note
 
 ### The constraint
+
+> Status: this section is the original plan, written for 512 KB. The disc as
+> built has 1 MiB of sound memory (`[budget.pcca]`): the effects are resident
+> (about 840 KB) and the music is streamed from the drive (`[assets.stream]`,
+> baked by `mppcmusbaker`), one bar after another, so it takes no sound memory.
+> The numbers below describe the 512 KB plan.
 
 Sound RAM is **512 KB**, and the format is **raw PCM, S16LE, mono, 44 100 Hz**.
 ADPCM is deferred, so there is no compression.

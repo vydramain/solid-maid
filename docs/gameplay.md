@@ -157,9 +157,12 @@ aiming device is a thumbstick.
 | Look | Right stick |
 | Right hand — primary | Right trigger |
 | Left hand — offhand | Left trigger |
-| Pause | Menu button |
+| Restart the game | Menu button, held |
+| Debug overlay | View button |
+| Confirm / cancel (title, ending) | A / B |
 
-Five inputs total. Nothing else is bound.
+There is no pause. Move, look and the two hands are the game's inputs; the
+rest is menu and debug.
 
 ### Hand intent, not a verb list
 
