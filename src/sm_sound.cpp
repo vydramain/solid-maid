@@ -7,38 +7,15 @@
 namespace solidmaid {
 namespace {
 
-// One second of the console's format: raw S16LE mono at 44 100 Hz.
-constexpr int64_t SM_BYTES_PER_SECOND = 44100 * 2;
+// A bar is a one-shot stream entry; the drive's queue chains them, so the game
+// never times a handoff. Every bar of every melody is 1.000 s of the console's
+// format (raw S16LE mono 44 100 Hz), which tools/prep_audio.py enforces.
+constexpr rv_cd_stream_conf SM_BAR_CONF = {0, 0, 0};
 
-// Every bar of every melody is exactly 1.000 s, which tools/prep_audio.py
-// enforces by never trimming music. That is also exactly 60 frames at 60 fps,
-// and it is what lets the sequencer land on the beat instead of near it.
-constexpr float SM_BAR_SECONDS = 1.0f;
-constexpr int64_t SM_BAR_BYTES = SM_BYTES_PER_SECOND;
-
-// THE SEAM, AND WHY THE NEXT BAR STARTS EARLY.
-//
-// The contract has no scheduled start: voice_play() begins "now", there is no
-// queue, and the mixer runs on its own thread. The finest the game can aim is
-// one frame. So a handoff can land late — leaving a hole in the melody — or
-// early — overlapping the tail of the outgoing bar by a few milliseconds.
-//
-// Early is strictly better. A gap is heard as a stumble; an overlap of under a
-// frame across a bar line is heard as nothing at all, because the outgoing bar
-// is already decaying there. The lead below is a shade over one frame at 60 fps,
-// so the melody is never silent between bars.
-//
-// The clock is also advanced by the IDEAL bar length rather than reset to zero,
-// so the error is bounded at one frame instead of accumulating a frame per bar
-// into a tempo that visibly drifts.
-constexpr float SM_BAR_LEAD = 0.018f;
-
-// Voice allocation over the console's 24. Music takes two — one per slot, so
-// the outgoing bar can ring while the incoming one starts. The effects rotate
+// Voice allocation over the console's 24. Music is not a voice: it streams
+// through the drive's own input, so voices 0 and 1 stay free. The effects rotate
 // through the middle block; the top eight are left alone, which is the headroom
 // docs/art-and-audio.md asks for.
-constexpr int64_t SM_VOICE_MUSIC_A = 0;
-constexpr int64_t SM_VOICE_MUSIC_B = 1;
 constexpr int64_t SM_EFFECT_FIRST = 2;
 constexpr int64_t SM_EFFECT_COUNT = 12;
 // One voice each for the continuous beds, out of the block the one-shots rotate
@@ -70,8 +47,8 @@ struct sm_sfx_desc {
 // bought is taken from the FOOTSTEPS instead, which is where the duplication
 // actually was: three surfaces x two variants is six samples of which only two
 // can ever be wanted at once. They share two slots sized to the largest pair
-// (the concrete one), rewritten on the area change — the same rewrite-in-place
-// trick the music bars already use, and the only one the hardware allows.
+// (the concrete one), rewritten in place on the area change, the only trick
+// the hardware allows.
 constexpr sm_sfx_desc SM_EFFECTS[SM_SFX_COUNT] = {
     {"sfx_ui_prompt.pcm"},        {"sfx_pickup.pcm"},
     {"sfx_player_hurt.pcm"},      {"sfx_player_death.pcm"},
@@ -128,8 +105,8 @@ constexpr float SM_LOOP_GAIN[SM_LOOP_COUNT] = {0.30f, 0.55f};
 constexpr sm_sfx SM_LOOP_SAMPLE[SM_LOOP_COUNT] = {SM_SFX_LOOP_CONVEYOR,
                                                   SM_SFX_LOOP_ASSEMBLY};
 
-// The melodies, bar by bar, in playing order. They live on the medium — which
-// has no size ceiling (specs.md) — and reach sound RAM two at a time.
+// The melodies, bar by bar, in playing order. They live on the medium as stream
+// entries ([assets.stream] in disc.toml) and never reach sound RAM.
 constexpr const char *SM_SONG_HOME_BARS[] = {
     "mus_home_01.pcm", "mus_home_02.pcm", "mus_home_03.pcm", "mus_home_04.pcm",
     "mus_home_05.pcm", "mus_home_06.pcm", "mus_home_07.pcm", "mus_home_08.pcm",
@@ -172,6 +149,23 @@ int16_t scale_volume(int16_t base, float k) {
 
 } // namespace
 
+int sm_music_bar_count(sm_song song, int max_bars) {
+  int count = 0;
+  bars_of(song, count);
+  if (max_bars > 0 && max_bars < count)
+    count = max_bars < 2 ? 2 : max_bars;
+  return count;
+}
+
+const char *sm_music_bar(sm_song song, int index, int max_bars) {
+  int count = 0;
+  const char *const *bars = bars_of(song, count);
+  count = sm_music_bar_count(song, max_bars);
+  if (!bars || count <= 0 || index < 0)
+    return nullptr;
+  return bars[index % count];
+}
+
 bool sm_sound::upload(const char *resource, int64_t address, int64_t capacity) {
   rv_cd *cd = pdk_ ? rv_pdko_cd(pdk_) : nullptr;
   if (!cd || !ca_)
@@ -204,23 +198,9 @@ int64_t sm_sound::load(rv_pdko *pdk) {
   if (!ca_)
     return RV_ERR_INVAL;
 
-  // MUSIC SLOTS FIRST, then the step slots, then the fixed samples. Order is
-  // not arbitrary: the rewritable regions are the ones whose CONTENTS change,
-  // and putting them at the bottom keeps the pool's one allocation pass in the
-  // order the pool grows. Nothing here is ever freed, so it never fragments.
-  for (int i = 0; i < 2; ++i) {
-    const int64_t address = rv_ca_sound_asset_malloc(ca_, SM_BAR_BYTES);
-    if (address < 0) {
-      ++missing_;
-      continue;
-    }
-    slots_[i].address = address;
-    slots_[i].voice = (i == 0) ? SM_VOICE_MUSIC_A : SM_VOICE_MUSIC_B;
-    sound_bytes_ += SM_BAR_BYTES;
-  }
-
-  // The two shared footstep slots, each sized to the LARGEST of the three
-  // surfaces that will be written into it. Measured off the medium rather than
+  // The two shared footstep slots first, then the fixed samples. Nothing here is
+  // ever freed, so the pool never fragments. Each footstep slot is sized to the
+  // LARGEST of the three surfaces that will be written into it. Measured off the medium rather than
   // hard-coded: a re-recorded footstep must not silently overflow the slot the
   // one before it fitted in.
   for (int variant = 0; variant < 2; ++variant) {
@@ -332,23 +312,16 @@ void sm_sound::unload() {
     step_slot_bytes_[i] = 0;
   }
   area_ = SM_SONG_NONE;
-  for (int i = 0; i < 2; ++i) {
-    if (slots_[i].address != 0)
-      rv_ca_sound_asset_free(ca_, slots_[i].address);
-    slots_[i] = sm_slot{};
-  }
   sound_bytes_ = 0;
   ca_ = nullptr;
 }
 
 void sm_sound::arm_and_play(int64_t voice_mask, int64_t address, float gain,
-                            float pan, bool music) {
+                            float pan) {
   if (!ca_ || address == 0)
     return;
 
-  // A music BAR is a one-shot like everything else — the melody is sequenced,
-  // not looped — so the level cannot be inferred from loop_type.
-  const int16_t base = music ? SM_VOLUME_MUSIC : SM_VOLUME_EFFECT;
+  const int16_t base = SM_VOLUME_EFFECT;
   const float left = pan <= 0.0f ? 1.0f : (1.0f - pan);
   const float right = pan >= 0.0f ? 1.0f : (1.0f + pan);
 
@@ -458,7 +431,7 @@ void sm_sound::play(sm_sfx id, float gain, float pan) {
   if (address == 0)
     return;
   ++fired_[id];
-  arm_and_play(free_effect_voice(), address, gain, pan, false);
+  arm_and_play(free_effect_voice(), address, gain, pan);
 }
 
 void sm_sound::footstep(sm_song area, float gain) {
@@ -488,97 +461,51 @@ void sm_sound::play_song(sm_song song, int max_bars) {
   if (!ca_ || (song == song_ && max_bars == bar_limit_))
     return;
   stop_song();
-  if (song == SM_SONG_NONE)
+  if (song == SM_SONG_NONE || sm_music_bar_count(song) <= 0)
     return;
-
-  int count = 0;
-  const char *const *bars = bars_of(song, count);
-  if (!bars || count <= 0 || slots_[0].address == 0 || slots_[1].address == 0)
-    return;
-
-  if (max_bars > 0 && max_bars < count)
-    count = max_bars < 2 ? 2 : max_bars;
-  bar_limit_ = max_bars;
-
+  // Pending until the drive takes bar 0; update() retries a refusal.
   song_ = song;
+  bar_limit_ = max_bars;
   bar_ = 0;
-  playing_ = 0;
-  clock_ = 0.0f;
-
-  // Fill both slots before the first note: bar 0 to sound now, bar 1 behind it.
-  if (!upload(bars[0], slots_[0].address, SM_BAR_BYTES)) {
-    song_ = SM_SONG_NONE;
-    return;
-  }
-  if (count > 1)
-    upload(bars[1 % count], slots_[1].address, SM_BAR_BYTES);
-
-  arm_and_play(1LL << slots_[0].voice, slots_[0].address, 1.0f, 0.0f, true);
-  ++bars_played_;
-  started_ = true;
+  started_ = false;
+  update(0.0f);
 }
 
 void sm_sound::stop_song() {
-  if (ca_ && started_) {
-    rv_ca_voice_stop(ca_, (1LL << slots_[0].voice) | (1LL << slots_[1].voice));
-  }
+  if (ca_ && song_ != SM_SONG_NONE)
+    rv_cd_stream_stop(rv_pdko_cd(pdk_));
   song_ = SM_SONG_NONE;
   bar_limit_ = 0;
   started_ = false;
-  slots_[0].needs_refill = false;
-  slots_[1].needs_refill = false;
 }
 
-void sm_sound::update(float dt) {
-  if (!ca_)
+void sm_sound::update(float) {
+  if (!ca_ || song_ == SM_SONG_NONE)
+    return;
+  rv_cd *cd = rv_pdko_cd(pdk_);
+  if (!cd)
     return;
 
-  if (!started_ || song_ == SM_SONG_NONE || dt <= 0.0f)
-    return;
-
-  int count = 0;
-  const char *const *bars = bars_of(song_, count);
-  if (!bars || count <= 0)
-    return;
-  if (bar_limit_ > 0 && bar_limit_ < count)
-    count = bar_limit_ < 2 ? 2 : bar_limit_;
-
-  clock_ += dt;
-
-  if (clock_ >= SM_BAR_SECONDS - SM_BAR_LEAD) {
-    const int next = playing_ ^ 1;
-    arm_and_play(1LL << slots_[next].voice, slots_[next].address, 1.0f, 0.0f,
-                 true);
-
-    // The slot that was sounding is now the one to refill — but not yet: its
-    // voice is still ringing out the overlap. Marked here, written below once
-    // the console says the region is idle.
-    slots_[playing_].needs_refill = true;
-    playing_ = next;
+  if (!started_) {
+    if (rv_cd_stream_play(cd, sm_music_bar(song_, 0, bar_limit_),
+                          &SM_BAR_CONF) != RV_OK)
+      return;
+    rv_ca_stream_volume(ca_, SM_VOLUME_MUSIC, SM_VOLUME_MUSIC);
+    started_ = true;
     ++bars_played_;
-    bar_ = (bar_ + 1) % count;
-
-    // Advance by the IDEAL length rather than resetting, so a frame of lateness
-    // is not carried into the next bar and multiplied by the bar after it.
-    clock_ -= SM_BAR_SECONDS;
-    if (clock_ < 0.0f)
-      clock_ = 0.0f;
+    bar_ = 1;
+    return;
   }
 
-  // Stream the bar after next into whichever slot has fallen silent. One disc
-  // read and one copy of 86 KiB per second, on a frame that is doing nothing
-  // else — and never into a region a voice is still reading from.
-  for (int i = 0; i < 2; ++i) {
-    if (!slots_[i].needs_refill)
-      continue;
-    const int64_t bit = 1LL << slots_[i].voice;
-    const int64_t busy = rv_ca_voice_status(ca_, bit);
-    if (busy > 0)
-      continue;
-    const int ahead = (bar_ + 1) % count;
-    upload(bars[ahead], slots_[i].address, SM_BAR_BYTES);
-    slots_[i].needs_refill = false;
-  }
+  // The drive keeps one bar pending; queue the next once it has taken it.
+  rv_cd_stream_queue_info info{};
+  if (rv_cd_stream_queue_status(cd, &info) != RV_OK || info.pending != 0)
+    return;
+  if (rv_cd_stream_queue(cd, sm_music_bar(song_, bar_, bar_limit_),
+                         &SM_BAR_CONF) != RV_OK)
+    return;
+  ++bars_played_;
+  bar_ = (bar_ + 1) % sm_music_bar_count(song_, bar_limit_);
 }
 
 } // namespace solidmaid

@@ -15,7 +15,8 @@
 //
 //   * LOOP IS WHOLE-SAMPLE. rv_loop::forever repeats the entire sample with no
 //     loop points, so a bed has to meet itself. The melody here does not use it
-//     at all: it is a run of one-second bars played back to back (see below).
+//     at all: it is a run of one-second bars streamed from the drive back to back
+//     (see sm_sound.cpp).
 //
 //   * VOICES SUM IN int32 AND CLIP AT THE int16 RAILS, undivided (specs.md).
 //     Per-voice volume is held well under unity because a hit, two footsteps and
@@ -84,14 +85,20 @@ enum sm_song : int {
   SM_SONG_FACTORY,
 };
 
+// The music sequencer, as pure functions. The bar names of an area's song, in
+// playing order; `index` counts bars from the start and wraps, so the song
+// loops. `max_bars` > 0 and below the song's length caps it (never below 2).
+int sm_music_bar_count(sm_song song, int max_bars = 0);
+const char *sm_music_bar(sm_song song, int index, int max_bars = 0);
+
 class sm_sound {
 public:
   // Uploads every sample that is resident for the whole run, and reserves the
-  // regions that are rewritten during it: two for the music bars, two for the
-  // footstep pair of whatever area the player is standing in. A missing sample is
-  // counted, never fatal: the game is designed to be finishable in silence
-  // (every telegraph and every confirmation has a visual half), so a broken
-  // audio bank must not stop somebody playing.
+  // two regions that are rewritten during it: the footstep pair of whatever
+  // area the player is standing in. Music does not live here: it streams. A
+  // missing sample is counted, never fatal: the game is designed to be
+  // finishable in silence (every telegraph and every confirmation has a
+  // visual half), so a broken audio bank must not stop somebody playing.
   int64_t load(rv_pdko *pdk);
   void unload();
 
@@ -140,21 +147,13 @@ public:
   }
   static const char *name_of(sm_sfx id);
 
-  // Advances the sequencer and streams the next bar. Must be called with the
-  // REAL frame dt, not one scaled by hitstop — music does not stop when the
-  // world does.
+  // Queues the next bar on the drive when it has taken the last one, and
+  // retries a refused start. dt is unused: the drive keeps the time.
   void update(float dt);
 
 private:
-  struct sm_slot {
-    int64_t address = 0;
-    int64_t voice = 0;
-    bool needs_refill = false;
-  };
-
   bool upload(const char *resource, int64_t address, int64_t capacity);
-  void arm_and_play(int64_t voice_mask, int64_t address, float gain, float pan,
-                    bool music);
+  void arm_and_play(int64_t voice_mask, int64_t address, float gain, float pan);
   int64_t free_effect_voice();
 
   rv_pdko *pdk_ = nullptr;
@@ -169,11 +168,8 @@ private:
   int missing_ = 0;
   int64_t sound_bytes_ = 0;
 
-  // Music, as two rewritable slots one bar long each.
-  sm_slot slots_[2];
-  int playing_ = 0;      // which slot is sounding
-  int bar_ = 0;          // index into the current song's bar list
-  float clock_ = 0.0f;   // seconds into the sounding bar
+  // Music, streamed from the drive one bar at a time.
+  int bar_ = 0;          // the next bar to queue
   sm_song song_ = SM_SONG_NONE;
   int bar_limit_ = 0;
   int bars_played_ = 0;

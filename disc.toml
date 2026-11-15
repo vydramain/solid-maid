@@ -18,7 +18,7 @@ sdk = ["kit"]
 # is what rv_ca::sound_asset_write expects. tools/prep_audio.py writes those
 # working .wav files in assets/snd/ from the originals in assets/sound/.
 [assets]
-files = ["scenes/*.scene.toml", "assets/snd/*.wav", "assets/tex/*.png"]
+files = ["scenes/*.scene.toml", "assets/snd/sfx_*.wav", "assets/tex/*.png"]
 
 # Every texture in the game is IDX4 — 16 colours, half a byte per texel, and a
 # palette entry reserved for the cut-out hole wherever the source PNG has alpha.
@@ -38,8 +38,15 @@ format = "idx4"
 [touch_pad]
 show = ["sticks", "triggers", "face", "menu"]
 
-# Sound RAM. The resident bank sm_sound.cpp loads — two one-bar music slots,
-# the two shared footstep slots and eighteen effects — is 1 016 398 bytes.
+# Music. Each melody is a run of one-second bars, mus_<area>_NN.wav. The burner
+# bakes them to .pcm like the effects, but as stream entries: the drive reads
+# them and the console mixes them in its own stream input, so they never occupy
+# sound memory. sm_sound.cpp plays the first bar and keeps the next one queued.
+[assets.stream]
+files = ["assets/snd/mus_*.wav"]
+
+# Sound RAM. The resident bank sm_sound.cpp loads — the two shared footstep
+# slots and the effects — is 839 998 bytes; the music is streamed, not resident.
 # 3dmppc v0.0 gave every disc 1 MiB of sound RAM; from v0.2 the reference
 # machine has 512 KiB and a disc states here what it needs. At 512 KiB the last
 # eight effects in load order do not fit and play silent.

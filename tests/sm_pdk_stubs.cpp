@@ -4,15 +4,25 @@
 
 #include "pdk/rv_pdko.h"
 #include "pdk/rv_err.h"
+#include "pdk/ca/rv_ca.h"
+#include "pdk/cd/rv_cd.h"
+
+#include "sm_pdk_stubs.hpp"
+
+sm_stub_console g_stub;
+
+namespace {
+int g_fake_ca, g_fake_cd;
+}
 
 extern "C" {
 
 rv_ca *rv_pdko_ca(rv_pdko *) {
-  return nullptr;
+  return g_stub.console ? reinterpret_cast<rv_ca *>(&g_fake_ca) : nullptr;
 }
 
 rv_cd *rv_pdko_cd(rv_pdko *) {
-  return nullptr;
+  return g_stub.console ? reinterpret_cast<rv_cd *>(&g_fake_cd) : nullptr;
 }
 
 rv_cv *rv_pdko_cv(rv_pdko *) {
@@ -59,7 +69,8 @@ int64_t rv_cv_video_asset_free(rv_cv *, int64_t) {
   return RV_ERR_INVAL;
 }
 
-int64_t rv_cd_asset_open(rv_cd *, const char *) {
+int64_t rv_cd_asset_open(rv_cd *, const char *name) {
+  g_stub.opened.push_back(name);
   return RV_ERR_INVAL;
 }
 
@@ -76,6 +87,7 @@ int64_t rv_ca_sound_asset_malloc(rv_ca *, int64_t) {
 }
 
 int64_t rv_ca_sound_asset_write(rv_ca *, int64_t, const rv_sample *) {
+  ++g_stub.sound_writes;
   return RV_ERR_INVAL;
 }
 
@@ -97,6 +109,47 @@ int64_t rv_ca_voice_stop(rv_ca *, int64_t) {
 
 int64_t rv_ca_voice_status(rv_ca *, int64_t) {
   return RV_ERR_INVAL;
+}
+
+int64_t rv_cd_stream_play(rv_cd *, const char *name, const rv_cd_stream_conf *conf) {
+  g_stub.played.push_back(name);
+  g_stub.played_loop.push_back(conf ? conf->loop : -1);
+  return RV_OK;
+}
+
+int64_t rv_cd_stream_queue(rv_cd *, const char *name, const rv_cd_stream_conf *) {
+  g_stub.queued.push_back(name);
+  return g_stub.refuse_queue ? RV_ERR_BUSY : RV_OK;
+}
+
+int64_t rv_cd_stream_stop(rv_cd *) {
+  ++g_stub.stops;
+  return RV_OK;
+}
+
+int64_t rv_cd_stream_switch(rv_cd *, const char *, const rv_cd_stream_conf *) {
+  return RV_OK;
+}
+
+int64_t rv_cd_stream_status(rv_cd *, rv_cd_stream_info *out) {
+  if (out)
+    *out = rv_cd_stream_info{};
+  return RV_OK;
+}
+
+int64_t rv_cd_stream_queue_status(rv_cd *, rv_cd_stream_queue_info *out) {
+  if (!out)
+    return RV_ERR_INVAL;
+  out->pending = g_stub.pending;
+  out->switches = 0;
+  return RV_OK;
+}
+
+int64_t rv_ca_stream_volume(rv_ca *, int16_t l, int16_t r) {
+  ++g_stub.volumes;
+  g_stub.volume_l = l;
+  g_stub.volume_r = r;
+  return RV_OK;
 }
 
 int64_t rv_cm_card_slots(rv_cm *) {

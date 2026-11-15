@@ -555,7 +555,10 @@ void sm_game::enter_area(sm_area area) {
       const sm_song song = area == SM_AREA_HOME      ? SM_SONG_HOME
                            : area == SM_AREA_STREET  ? SM_SONG_STREET
                                                      : SM_SONG_FACTORY;
+      const bool fresh = sound_->song() != song;
       sound_->play_song(song);
+      if (fresh && autopilot_.enabled() && sound_->song() == song)
+        std::fprintf(stderr, "[play] music %s\n", sm_music_bar(song, 0));
     }
 
     // And the bank for the area we just walked into. Sound RAM holds one

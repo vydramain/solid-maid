@@ -16,11 +16,14 @@
 
 #include "pdk/rv_err.h"
 
+#include "sm_pdk_stubs.hpp"
+
 #include "sm_assets.hpp"
 #include "sm_atlas.hpp"
 #include "sm_enemy.hpp"
 #include "sm_scene.hpp"
 #include "sm_scene_file.hpp"
+#include "sm_sound.hpp"
 #include "sm_state.hpp"
 #include "sm_text.hpp"
 
@@ -958,6 +961,149 @@ void test_scene_file_keeps_one_real_objects_transform() {
     CHECK(found);
 }
 
+// ── the music sequencer ───────────────────────────────────────────────────────
+
+std::string bar_name(const char* area, int n) {
+    char buf[64];
+    std::snprintf(buf, sizeof buf, "mus_%s_%02d.pcm", area, n);
+    return buf;
+}
+
+// A sound unit on the stub console, with the stub's counters cleared.
+struct stubbed_sound {
+    int dummy = 0;
+    sm_sound sound;
+    stubbed_sound() {
+        g_stub.reset();
+        g_stub.console = true;
+        sound.load(reinterpret_cast<rv_pdko*>(&dummy));
+        g_stub.opened.clear();
+        g_stub.sound_writes = 0;
+    }
+    ~stubbed_sound() { g_stub.reset(); }
+};
+
+void test_music_bar_order() {
+    CASE("music: each area's bars are in file order and loop");
+
+    struct { sm_song song; const char* area; int count; } songs[] = {
+        {SM_SONG_HOME, "home", 10}, {SM_SONG_STREET, "street", 5}, {SM_SONG_FACTORY, "factory", 3}};
+    for (const auto& s : songs) {
+        CHECK(sm_music_bar_count(s.song) == s.count);
+        for (int i = 0; i < 2 * s.count + 1; ++i) {
+            const char* got = sm_music_bar(s.song, i);
+            CHECK(got != nullptr && bar_name(s.area, i % s.count + 1) == got);
+        }
+    }
+    CHECK(sm_music_bar_count(SM_SONG_NONE) == 0);
+    CHECK(sm_music_bar(SM_SONG_NONE, 0) == nullptr);
+}
+
+void test_music_bar_cap() {
+    CASE("music: max_bars shortens the loop, never below two bars");
+
+    CHECK(sm_music_bar_count(SM_SONG_HOME, 4) == 4);
+    CHECK(sm_music_bar_count(SM_SONG_HOME, 1) == 2);
+    CHECK(sm_music_bar_count(SM_SONG_HOME, 99) == 10);
+    CHECK(sm_music_bar_count(SM_SONG_FACTORY, 2) == 2);
+    const char* wrapped = sm_music_bar(SM_SONG_HOME, 4, 4);
+    CHECK(wrapped != nullptr && bar_name("home", 1) == wrapped);
+    const char* last = sm_music_bar(SM_SONG_HOME, 3, 4);
+    CHECK(last != nullptr && bar_name("home", 4) == last);
+}
+
+void test_music_streams_first_bar() {
+    CASE("music: play_song starts the stream with the first bar, once, at volume");
+
+    stubbed_sound t;
+    t.sound.play_song(SM_SONG_HOME);
+    CHECK(g_stub.played.size() == 1);
+    CHECK(!g_stub.played.empty() && g_stub.played[0] == "mus_home_01.pcm");
+    CHECK(!g_stub.played_loop.empty() && g_stub.played_loop[0] == 0);  // a bar plays once; the queue loops the song
+    CHECK(g_stub.volumes >= 1 && g_stub.volume_l > 0 && g_stub.volume_r > 0);
+    CHECK(t.sound.song() == SM_SONG_HOME);
+
+    t.sound.play_song(SM_SONG_HOME);  // same song again: no restart
+    CHECK(g_stub.played.size() == 1);
+}
+
+void test_music_queues_when_drive_is_free() {
+    CASE("music: update queues the next bar only while nothing is pending");
+
+    stubbed_sound t;
+    t.sound.play_song(SM_SONG_HOME);
+
+    g_stub.pending = 1;
+    for (int i = 0; i < 5; ++i) t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.empty());
+
+    g_stub.pending = 0;
+    t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.size() == 1);
+    CHECK(!g_stub.queued.empty() && g_stub.queued[0] == "mus_home_02.pcm");
+
+    // The whole song, then round again.
+    g_stub.queued.clear();
+    for (int i = 0; i < 10; ++i) t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.size() == 10);
+    for (int i = 0; i < 10 && i < static_cast<int>(g_stub.queued.size()); ++i)
+        CHECK(g_stub.queued[i] == bar_name("home", (i + 2) % 10 + 1));
+}
+
+void test_music_refused_queue_keeps_position() {
+    CASE("music: a refused queue is retried with the same bar next frame");
+
+    stubbed_sound t;
+    t.sound.play_song(SM_SONG_STREET);
+    g_stub.refuse_queue = true;
+    t.sound.update(1.0f / 60.0f);
+    t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.size() == 2);
+    CHECK(g_stub.queued.size() == 2 && g_stub.queued[0] == "mus_street_02.pcm" && g_stub.queued[1] == "mus_street_02.pcm");
+
+    g_stub.refuse_queue = false;
+    t.sound.update(1.0f / 60.0f);  // accepted: still bar 2
+    t.sound.update(1.0f / 60.0f);  // then bar 3
+    CHECK(g_stub.queued.size() == 4);
+    CHECK(g_stub.queued.size() == 4 && g_stub.queued[2] == "mus_street_02.pcm" && g_stub.queued[3] == "mus_street_03.pcm");
+}
+
+void test_music_max_bars_and_stop() {
+    CASE("music: max_bars caps the queued loop; stop_song stops the stream and the queue");
+
+    stubbed_sound t;
+    t.sound.play_song(SM_SONG_HOME, 3);
+    for (int i = 0; i < 4; ++i) t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.size() == 4);
+    if (g_stub.queued.size() == 4) {
+        CHECK(g_stub.queued[0] == "mus_home_02.pcm");
+        CHECK(g_stub.queued[1] == "mus_home_03.pcm");
+        CHECK(g_stub.queued[2] == "mus_home_01.pcm");
+        CHECK(g_stub.queued[3] == "mus_home_02.pcm");
+    }
+
+    const int stops = g_stub.stops;
+    t.sound.stop_song();
+    CHECK(g_stub.stops == stops + 1);
+    CHECK(t.sound.song() == SM_SONG_NONE);
+    g_stub.queued.clear();
+    t.sound.update(1.0f / 60.0f);
+    CHECK(g_stub.queued.empty());
+}
+
+void test_music_never_touches_sound_ram() {
+    CASE("music: no music resource is opened or written into sound memory");
+
+    stubbed_sound t;
+    t.sound.play_song(SM_SONG_FACTORY);
+    for (int i = 0; i < 8; ++i) t.sound.update(1.0f / 60.0f);
+    t.sound.stop_song();
+    CHECK(g_stub.sound_writes == 0);
+    int mus = 0;
+    for (const std::string& n : g_stub.opened) mus += n.rfind("mus_", 0) == 0 ? 1 : 0;
+    CHECK(mus == 0);
+}
+
 }  // namespace
 
 int main() {
@@ -991,6 +1137,14 @@ int main() {
     test_real_scene_files_keep_their_placements();
     test_scene_file_refuses_object_without_id();
     test_scene_file_keeps_one_real_objects_transform();
+
+    test_music_bar_order();
+    test_music_bar_cap();
+    test_music_streams_first_bar();
+    test_music_queues_when_drive_is_free();
+    test_music_refused_queue_keeps_position();
+    test_music_max_bars_and_stop();
+    test_music_never_touches_sound_ram();
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
