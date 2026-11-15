@@ -6,181 +6,265 @@
 # to push them.
 
 [scene]
-version = "0.3"
+version = "2.5"
 
 [[object]]
 id = "a3b1799d"
-name = "Assembly bench (interact)"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "interactable"
+sm_interact = "assembly"
+
+[[component]]
+object = "a3b1799d"
+name = "name"
+text = "Assembly bench (interact)"
+
+[[component]]
+object = "a3b1799d"
+name = "transform"
 position = [-7, 0.949999988, 4.0999999]
 rotation = [0, 0, 0]
 scale = [3.20000004, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "interactable"
-sm_interact = "assembly"
 
 # ── machine-area decals: yellow boxes around the machine areas, and coolant
 # where it always is.
 [[object]]
 id = "c9775b63"
-name = "Machine box 1"
 parent = ""
-kind = "mesh"
+sm_texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "FLOOR_BOX"
+
+[[component]]
+object = "c9775b63"
+name = "name"
+text = "Machine box 1"
+
+[[component]]
+object = "c9775b63"
+name = "transform"
 position = [-7, 0, 4.0999999]
 rotation = [0, 0, 0]
 scale = [4.19999981, 0.3, 4.19999981]
-mesh = ""
-texture = "factory_floor.mppctex"
-sm_kind = "decal"
-sm_uv = "FLOOR_BOX"
 
 [[object]]
 id = "5bb1e88b"
-name = "Machine box 2"
 parent = ""
-kind = "mesh"
-position = [4.5999999, 0, 5.5999999]
-rotation = [0, 0, 0]
-scale = [3.4000001, 0.3, 3.4000001]
-mesh = ""
-texture = "factory_floor.mppctex"
+sm_texture = "factory_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "FLOOR_BOX"
 
+[[component]]
+object = "5bb1e88b"
+name = "name"
+text = "Machine box 2"
+
+[[component]]
+object = "5bb1e88b"
+name = "transform"
+position = [4.5999999, 0, 5.5999999]
+rotation = [0, 0, 0]
+scale = [3.4000001, 0.3, 3.4000001]
+
 [[object]]
 id = "6d0fe3d8"
-name = "Coolant 1"
 parent = ""
-kind = "mesh"
+sm_texture = "factory_floor.mppctex"
+sm_kind = "decal"
+sm_uv = "COOLANT"
+
+[[component]]
+object = "6d0fe3d8"
+name = "name"
+text = "Coolant 1"
+
+[[component]]
+object = "6d0fe3d8"
+name = "transform"
 position = [-7, 0, 6.5999999]
 rotation = [0, 0, 0]
 scale = [1.39999998, 0.3, 1.39999998]
-mesh = ""
-texture = "factory_floor.mppctex"
-sm_kind = "decal"
-sm_uv = "COOLANT"
 
 [[object]]
 id = "66067c37"
-name = "Coolant 2"
 parent = ""
-kind = "mesh"
-position = [9.89999962, 0, 6.30000019]
-rotation = [0, 0, 0]
-scale = [1.10000002, 0.3, 1.10000002]
-mesh = ""
-texture = "factory_floor.mppctex"
+sm_texture = "factory_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "COOLANT"
 
+[[component]]
+object = "66067c37"
+name = "name"
+text = "Coolant 2"
+
+[[component]]
+object = "66067c37"
+name = "transform"
+position = [9.89999962, 0, 6.30000019]
+rotation = [0, 0, 0]
+scale = [1.10000002, 0.3, 1.10000002]
+
 [[object]]
 id = "1c80317f"
-name = "Enemy spawn 1"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "1c80317f"
+name = "name"
+text = "Enemy spawn 1"
+
+[[component]]
+object = "1c80317f"
+name = "transform"
 position = [4.5, 0, 1.60000002]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "06671ad1"
-name = "Enemy spawn 2"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "06671ad1"
+name = "name"
+text = "Enemy spawn 2"
+
+[[component]]
+object = "06671ad1"
+name = "transform"
 position = [9.80000019, 0, 4.5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "bdd640fb"
-name = "Enemy spawn 3"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "bdd640fb"
+name = "name"
+text = "Enemy spawn 3"
+
+[[component]]
+object = "bdd640fb"
+name = "transform"
 position = [6.5, 0, 12]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "46685257"
-name = "Enemy spawn 4"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "46685257"
+name = "name"
+text = "Enemy spawn 4"
+
+[[component]]
+object = "46685257"
+name = "transform"
 position = [-3, 0, 12.1999998]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "3eb13b90"
-name = "Enemy spawn 5"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "3eb13b90"
+name = "name"
+text = "Enemy spawn 5"
+
+[[component]]
+object = "3eb13b90"
+name = "transform"
 position = [10.6000004, 0, 9]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "392456de"
-name = "Enemy spawn 6"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "392456de"
+name = "name"
+text = "Enemy spawn 6"
+
+[[component]]
+object = "392456de"
+name = "transform"
 position = [-9.5, 0, 12.8000002]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "23b8c1e9"
-name = "Return home trigger"
 parent = ""
-kind = "mesh"
-position = [0, 0, 0.025000006]
-rotation = [0, 0, 0]
-scale = [2.10000014, 0.3, 1.1500001]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "return_home"
 
+[[component]]
+object = "23b8c1e9"
+name = "name"
+text = "Return home trigger"
+
+[[component]]
+object = "23b8c1e9"
+name = "transform"
+position = [0, 0, 0.025000006]
+rotation = [0, 0, 0]
+scale = [2.10000014, 0.3, 1.1500001]
+
 [[object]]
 id = "bc8960a9"
-name = "Approach board trigger"
 parent = ""
-kind = "mesh"
-position = [0, 0, 7.5]
-rotation = [0, 0, 0]
-scale = [5.19999981, 0.3, 1.79999971]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "approach_board"
 
+[[component]]
+object = "bc8960a9"
+name = "name"
+text = "Approach board trigger"
+
+[[component]]
+object = "bc8960a9"
+name = "transform"
+position = [0, 0, 7.5]
+rotation = [0, 0, 0]
+scale = [5.19999981, 0.3, 1.79999971]
+
 [[object]]
 id = "5f0d1a2c"
-name = "Player start"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "player_start"
+
+[[component]]
+object = "5f0d1a2c"
+name = "name"
+text = "Player start"
+
+[[component]]
+object = "5f0d1a2c"
+name = "transform"
 position = [0, 0, 1.60000002]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "player_start"

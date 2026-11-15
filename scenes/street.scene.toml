@@ -5,413 +5,605 @@
 # sm_build_street used to push them.
 
 [scene]
-version = "0.3"
+version = "2.5"
 
 # Out of the entrance, facing straight down the lane. There is exactly one
 # direction to walk and the route never branches.
 [[object]]
 id = "a064a727"
-name = "Player start"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "player_start"
+
+[[component]]
+object = "a064a727"
+name = "name"
+text = "Player start"
+
+[[component]]
+object = "a064a727"
+name = "transform"
 position = [-1, 0, -3]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "player_start"
 
 # ── the five lampposts, courtyard outward: L1 is his own doorway, L5 hangs
 # over the gate. Which of them are lit is never stored here.
 [[object]]
 id = "88ec3881"
-name = "L1"
 parent = ""
-kind = "mesh"
-position = [-3.5999999, 0, 5]
-rotation = [0, 0, 0]
-scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = "street_lamp.mppctex"
+sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 0
 
-[[object]]
-id = "ec78821b"
-name = "L2"
-parent = ""
-kind = "mesh"
-position = [3.5999999, 0, 30]
+[[component]]
+object = "88ec3881"
+name = "name"
+text = "L1"
+
+[[component]]
+object = "88ec3881"
+name = "transform"
+position = [-3.5999999, 0, 5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = "street_lamp.mppctex"
+
+[[object]]
+id = "ec78821b"
+parent = ""
+sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 1
 
-[[object]]
-id = "0f95ead0"
-name = "L3"
-parent = ""
-kind = "mesh"
-position = [-3.70000005, 0, 60]
+[[component]]
+object = "ec78821b"
+name = "name"
+text = "L2"
+
+[[component]]
+object = "ec78821b"
+name = "transform"
+position = [3.5999999, 0, 30]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = "street_lamp.mppctex"
+
+[[object]]
+id = "0f95ead0"
+parent = ""
+sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 2
 
-[[object]]
-id = "597c2d9f"
-name = "L4"
-parent = ""
-kind = "mesh"
-position = [-4.80000019, 0, 101]
+[[component]]
+object = "0f95ead0"
+name = "name"
+text = "L3"
+
+[[component]]
+object = "0f95ead0"
+name = "transform"
+position = [-3.70000005, 0, 60]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = "street_lamp.mppctex"
+
+[[object]]
+id = "597c2d9f"
+parent = ""
+sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 3
 
+[[component]]
+object = "597c2d9f"
+name = "name"
+text = "L4"
+
+[[component]]
+object = "597c2d9f"
+name = "transform"
+position = [-4.80000019, 0, 101]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+
 [[object]]
 id = "ee32116b"
-name = "L5"
 parent = ""
-kind = "mesh"
+sm_texture = "street_lamp.mppctex"
+sm_kind = "lamp"
+sm_index = 4
+
+[[component]]
+object = "ee32116b"
+name = "name"
+text = "L5"
+
+[[component]]
+object = "ee32116b"
+name = "transform"
 position = [-2.4000001, 0, 118.5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = "street_lamp.mppctex"
-sm_kind = "lamp"
-sm_index = 4
 
 # ── ground decals: standing water, a manhole, mud at the verge, the faded
 # crossing. sm_gfx lifts them off the surface, so draw order never flickers
 # them against the asphalt.
 [[object]]
 id = "b77842da"
-name = "Manhole 1"
 parent = ""
-kind = "mesh"
+sm_texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MANHOLE"
+
+[[component]]
+object = "b77842da"
+name = "name"
+text = "Manhole 1"
+
+[[component]]
+object = "b77842da"
+name = "transform"
 position = [-1.20000005, 0, 20]
 rotation = [0, 0, 0]
 scale = [1, 0.3, 1]
-mesh = ""
-texture = "street_ground.mppctex"
-sm_kind = "decal"
-sm_uv = "MANHOLE"
 
 [[object]]
 id = "9dca4ed6"
-name = "Puddle 1"
 parent = ""
-kind = "mesh"
+sm_texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "PUDDLE"
+
+[[component]]
+object = "9dca4ed6"
+name = "name"
+text = "Puddle 1"
+
+[[component]]
+object = "9dca4ed6"
+name = "transform"
 position = [2, 0, 14]
 rotation = [0, 0, 0]
 scale = [2.20000005, 0.3, 2.20000005]
-mesh = ""
-texture = "street_ground.mppctex"
-sm_kind = "decal"
-sm_uv = "PUDDLE"
 
 [[object]]
 id = "b3bacd3a"
-name = "Puddle 2"
 parent = ""
-kind = "mesh"
+sm_texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "PUDDLE"
+
+[[component]]
+object = "b3bacd3a"
+name = "name"
+text = "Puddle 2"
+
+[[component]]
+object = "b3bacd3a"
+name = "transform"
 position = [-1.60000002, 0, 41]
 rotation = [0, 0, 0]
 scale = [2.4000001, 0.3, 2.4000001]
-mesh = ""
-texture = "street_ground.mppctex"
-sm_kind = "decal"
-sm_uv = "PUDDLE"
 
 [[object]]
 id = "8056d004"
-name = "Mud 1"
 parent = ""
-kind = "mesh"
+sm_texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MUD"
+
+[[component]]
+object = "8056d004"
+name = "name"
+text = "Mud 1"
+
+[[component]]
+object = "8056d004"
+name = "transform"
 position = [-6, 0, 34]
 rotation = [0, 0, 0]
 scale = [2.79999995, 0.3, 2.79999995]
-mesh = ""
-texture = "street_ground.mppctex"
-sm_kind = "decal"
-sm_uv = "MUD"
 
 [[object]]
 id = "257b194f"
-name = "Crossing"
 parent = ""
-kind = "mesh"
-position = [0, 0, 57]
-rotation = [0, 0, 0]
-scale = [3.79999995, 0.3, 3.79999995]
-mesh = ""
-texture = "street_ground.mppctex"
+sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "CROSSING"
 
+[[component]]
+object = "257b194f"
+name = "name"
+text = "Crossing"
+
+[[component]]
+object = "257b194f"
+name = "transform"
+position = [0, 0, 57]
+rotation = [0, 0, 0]
+scale = [3.79999995, 0.3, 3.79999995]
+
 [[object]]
 id = "93cdb276"
-name = "Puddle 3"
 parent = ""
-kind = "mesh"
-position = [1.39999998, 0, 78]
-rotation = [0, 0, 0]
-scale = [2.4000001, 0.3, 2.4000001]
-mesh = ""
-texture = "street_ground.mppctex"
+sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "PUDDLE"
 
+[[component]]
+object = "93cdb276"
+name = "name"
+text = "Puddle 3"
+
+[[component]]
+object = "93cdb276"
+name = "transform"
+position = [1.39999998, 0, 78]
+rotation = [0, 0, 0]
+scale = [2.4000001, 0.3, 2.4000001]
+
 [[object]]
 id = "0de57f9f"
-name = "Mud 2"
 parent = ""
-kind = "mesh"
-position = [-4.5999999, 0, 105]
-rotation = [0, 0, 0]
-scale = [3, 0.3, 3]
-mesh = ""
-texture = "street_ground.mppctex"
+sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "MUD"
 
+[[component]]
+object = "0de57f9f"
+name = "name"
+text = "Mud 2"
+
+[[component]]
+object = "0de57f9f"
+name = "transform"
+position = [-4.5999999, 0, 105]
+rotation = [0, 0, 0]
+scale = [3, 0.3, 3]
+
 [[object]]
 id = "d8bf8053"
-name = "Manhole 2"
 parent = ""
-kind = "mesh"
+sm_texture = "street_ground.mppctex"
+sm_kind = "decal"
+sm_uv = "MANHOLE"
+
+[[component]]
+object = "d8bf8053"
+name = "name"
+text = "Manhole 2"
+
+[[component]]
+object = "d8bf8053"
+name = "transform"
 position = [2.5999999, 0, 112]
 rotation = [0, 0, 0]
 scale = [1, 0.3, 1]
-mesh = ""
-texture = "street_ground.mppctex"
-sm_kind = "decal"
-sm_uv = "MANHOLE"
 
 # ── encounters: where a body can legally stand. Which of these are used and
 # when is sm_encounters' business.
 [[object]]
 id = "ac053281"
-name = "Enemy spawn 1"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "ac053281"
+name = "name"
+text = "Enemy spawn 1"
+
+[[component]]
+object = "ac053281"
+name = "transform"
 position = [-7.19999981, 0, 12]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "8d0f4dd1"
-name = "Enemy spawn 2"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "8d0f4dd1"
+name = "name"
+text = "Enemy spawn 2"
+
+[[component]]
+object = "8d0f4dd1"
+name = "transform"
 position = [7.30000019, 0, 19.5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "8978fa41"
-name = "Enemy spawn 3"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "8978fa41"
+name = "name"
+text = "Enemy spawn 3"
+
+[[component]]
+object = "8978fa41"
+name = "transform"
 position = [-7.5, 0, 31]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "15aed4ef"
-name = "Enemy spawn 4"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "15aed4ef"
+name = "name"
+text = "Enemy spawn 4"
+
+[[component]]
+object = "15aed4ef"
+name = "transform"
 position = [6.9000001, 0, 36.5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "afb8d901"
-name = "Enemy spawn 5"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "afb8d901"
+name = "name"
+text = "Enemy spawn 5"
+
+[[component]]
+object = "afb8d901"
+name = "transform"
 position = [-6.5, 0, 47]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "e9c9e70b"
-name = "Enemy spawn 6"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "e9c9e70b"
+name = "name"
+text = "Enemy spawn 6"
+
+[[component]]
+object = "e9c9e70b"
+name = "transform"
 position = [7.0999999, 0, 55]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "6404011e"
-name = "Enemy spawn 7"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "6404011e"
+name = "name"
+text = "Enemy spawn 7"
+
+[[component]]
+object = "6404011e"
+name = "transform"
 position = [-6.30000019, 0, 71.5]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "7514b355"
-name = "Enemy spawn 8"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "7514b355"
+name = "name"
+text = "Enemy spawn 8"
+
+[[component]]
+object = "7514b355"
+name = "transform"
 position = [4.19999981, 0, 78]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "426a7375"
-name = "Enemy spawn 9"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "426a7375"
+name = "name"
+text = "Enemy spawn 9"
+
+[[component]]
+object = "426a7375"
+name = "transform"
 position = [-4.5999999, 0, 88]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "74c2ea23"
-name = "Enemy spawn 10"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "74c2ea23"
+name = "name"
+text = "Enemy spawn 10"
+
+[[component]]
+object = "74c2ea23"
+name = "transform"
 position = [3.79999995, 0, 99]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "650081f5"
-name = "Enemy spawn 11"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "650081f5"
+name = "name"
+text = "Enemy spawn 11"
+
+[[component]]
+object = "650081f5"
+name = "transform"
 position = [-4.69999981, 0, 109]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "7d5ac2fb"
-name = "Enemy spawn 12"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "7d5ac2fb"
+name = "name"
+text = "Enemy spawn 12"
+
+[[component]]
+object = "7d5ac2fb"
+name = "transform"
 position = [3.5999999, 0, 116]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 # Spare bricks along the route. The brick is never a limited resource.
 [[object]]
 id = "b55666bc"
-name = "Brick spawn 1"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "b55666bc"
+name = "name"
+text = "Brick spawn 1"
+
+[[component]]
+object = "b55666bc"
+name = "transform"
 position = [-2.5999999, 0.16, 16]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 [[object]]
 id = "d1e57aa8"
-name = "Brick spawn 2"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "d1e57aa8"
+name = "name"
+text = "Brick spawn 2"
+
+[[component]]
+object = "d1e57aa8"
+name = "transform"
 position = [2.9000001, 0.16, 40]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 [[object]]
 id = "5399d8cc"
-name = "Brick spawn 3"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "5399d8cc"
+name = "name"
+text = "Brick spawn 3"
+
+[[component]]
+object = "5399d8cc"
+name = "transform"
 position = [-2.20000005, 0.16, 64]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 [[object]]
 id = "f1d748b2"
-name = "Brick spawn 4"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "f1d748b2"
+name = "name"
+text = "Brick spawn 4"
+
+[[component]]
+object = "f1d748b2"
+name = "transform"
 position = [2.5999999, 0.16, 84]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 [[object]]
 id = "848d5ace"
-name = "Brick spawn 5"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "848d5ace"
+name = "name"
+text = "Brick spawn 5"
+
+[[component]]
+object = "848d5ace"
+name = "transform"
 position = [-2.79999995, 0.16, 106]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 # ── the way in: the checkpoint gap.
 [[object]]
 id = "2793ad3a"
-name = "Enter factory trigger"
 parent = ""
-kind = "mesh"
+sm_texture = ""
+sm_kind = "trigger"
+sm_trigger = "enter_factory"
+
+[[component]]
+object = "2793ad3a"
+name = "name"
+text = "Enter factory trigger"
+
+[[component]]
+object = "2793ad3a"
+name = "transform"
 position = [2.20000005, 0, 120.699997]
 rotation = [0, 0, 0]
 scale = [6.5999999, 0.3, 2.20000458]
-mesh = ""
-texture = ""
-sm_kind = "trigger"
-sm_trigger = "enter_factory"

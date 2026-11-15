@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "pdk/rv_err.h"
-#include "pdklib/rv_scene/rv_scene_unit.hpp" // compiles rv_scene + the manifest dialect once, for this disc
+#include "pdkkit/scene/rv_scene.hpp"
 
 #include "sm_assets.hpp"
 #include "sm_atlas.hpp"
@@ -14,16 +14,15 @@
 namespace solidmaid {
 namespace {
 
-using rv_pdklib::rv_manifest_read_tree;
-using rv_pdklib::rv_manifest_tree;
 using rv_pdklib::rv_manifest_tree_entry;
-using rv_pdklib::rv_manifest_tree_section;
 using rv_pdklib::rv_manifest_value_kind;
-using rv_pdklib::rv_scene;
-using rv_pdklib::rv_scene_object;
-using rv_pdklib::rv_scene_parse;
+using rv_pdkkit::rv_scene;
+using rv_pdkkit::rv_scene_object;
+using rv_pdkkit::rv_scene_parse;
 
-// rv_scene_object::rotation is in degrees (rv_scene.hpp); rv_scene's Ry and
+using sm_entries = std::vector<rv_manifest_tree_entry>;
+
+// The transform rotation is in degrees (rv_scene.hpp); rv_scene's Ry and
 // sm_forward() both rotate a +z-facing vector by the same angle in the same
 // direction, so player_yaw is this angle in radians with no sign flip.
 constexpr float SM_PI = 3.14159265358979323846f;
@@ -97,8 +96,8 @@ bool find_id(const sm_name_id *table, std::size_t count, const std::string &name
   return false;
 }
 
-const rv_manifest_tree_entry *find_entry(const rv_manifest_tree_section &section, const char *key) {
-  for (const rv_manifest_tree_entry &e : section.entries) {
+const rv_manifest_tree_entry *find_entry(const sm_entries &entries, const char *key) {
+  for (const rv_manifest_tree_entry &e : entries) {
     if (e.key == key) {
       return &e;
     }
@@ -106,8 +105,8 @@ const rv_manifest_tree_entry *find_entry(const rv_manifest_tree_section &section
   return nullptr;
 }
 
-bool entry_string(const rv_manifest_tree_section &section, const char *key, std::string &out) {
-  const rv_manifest_tree_entry *e = find_entry(section, key);
+bool entry_string(const sm_entries &entries, const char *key, std::string &out) {
+  const rv_manifest_tree_entry *e = find_entry(entries, key);
   if (e == nullptr || e->value.kind != rv_manifest_value_kind::string) {
     return false;
   }
@@ -117,8 +116,8 @@ bool entry_string(const rv_manifest_tree_section &section, const char *key, std:
 
 // Absent is fine and leaves `out` at whatever the caller seeded it with;
 // present-but-wrong-kind is not.
-bool entry_int(const rv_manifest_tree_section &section, const char *key, int &out) {
-  const rv_manifest_tree_entry *e = find_entry(section, key);
+bool entry_int(const sm_entries &entries, const char *key, int &out) {
+  const rv_manifest_tree_entry *e = find_entry(entries, key);
   if (e == nullptr) {
     return true;
   }
@@ -137,40 +136,48 @@ int64_t sm_scene_fail(const char *origin, const std::string &id, const std::stri
 } // namespace
 
 int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shifts_remaining, sm_scene &out) {
-  const std::string body(text);
-  rv_manifest_tree tree;
   std::string error;
-  if (rv_manifest_read_tree(body, origin, tree, error) != 0) {
-    std::fprintf(stderr, "%s", error.c_str());
-    return RV_ERR_INVAL;
-  }
   rv_scene scene;
-  if (rv_scene_parse(body, origin, scene, error) != 0) {
+  if (rv_scene_parse(std::string(text), origin, scene, error) != 0) {
     std::fprintf(stderr, "%s", error.c_str());
     return RV_ERR_INVAL;
   }
 
-  // rv_manifest_read_tree and rv_scene_parse walk the same [[object]] tables
-  // in the same order over the same text and only ever both succeed
-  // together (a missing/duplicate id fails rv_scene_parse too), so index i
-  // names the same object in both.
-  std::size_t i = 0;
-  for (const rv_manifest_tree_section &section : tree.sections) {
-    if (section.name != "object" || !section.array) {
-      continue;
+  for (std::size_t index = 0; index < scene.objects.size(); ++index) {
+    const rv_scene_object &object = scene.objects[index];
+    const sm_entries &entries = object.extra;
+
+    // Absent fields keep the defaults: position and rotation 0, scale 1. The numbers go
+    // straight to float, not through Q20.12, so 0.1 stays 0.1f as before the port.
+    rv_pdklib::rv_vec3 position{0, 0, 0};
+    rv_pdklib::rv_vec3 rotation{0, 0, 0};
+    rv_pdklib::rv_vec3 scale{1, 1, 1};
+    for (const rv_pdkkit::rv_scene_component &component : scene.components) {
+      if (component.object != static_cast<int32_t>(index) || component.name != "transform") {
+        continue;
+      }
+      for (const rv_manifest_tree_entry &field : component.fields) {
+        rv_pdklib::rv_vec3 *target = field.key == "position" ? &position
+            : field.key == "rotation"                         ? &rotation
+            : field.key == "scale"                            ? &scale
+                                                              : nullptr;
+        if (target == nullptr) {
+          continue;
+        }
+        if (field.value.kind != rv_manifest_value_kind::numbers || field.value.nums.size() != 3) {
+          return sm_scene_fail(origin, object.id, "has a transform " + field.key + " that is not three numbers");
+        }
+        *target = rv_pdklib::rv_vec3{static_cast<float>(field.value.nums[0]), static_cast<float>(field.value.nums[1]),
+            static_cast<float>(field.value.nums[2])};
+      }
     }
-    if (i >= scene.objects.size()) {
-      break; // cannot happen when both parses succeeded
-    }
-    const rv_scene_object &object = scene.objects[i];
-    ++i;
 
     int min_shifts = std::numeric_limits<int>::min();
     int max_shifts = std::numeric_limits<int>::max();
-    if (!entry_int(section, "sm_min_shifts", min_shifts)) {
+    if (!entry_int(entries, "sm_min_shifts", min_shifts)) {
       return sm_scene_fail(origin, object.id, "sm_min_shifts must be an integer");
     }
-    if (!entry_int(section, "sm_max_shifts", max_shifts)) {
+    if (!entry_int(entries, "sm_max_shifts", max_shifts)) {
       return sm_scene_fail(origin, object.id, "sm_max_shifts must be an integer");
     }
     if (shifts_remaining < min_shifts || shifts_remaining > max_shifts) {
@@ -178,17 +185,19 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
     }
 
     std::string kind;
-    if (!entry_string(section, "sm_kind", kind)) {
+    if (!entry_string(entries, "sm_kind", kind)) {
       return sm_scene_fail(origin, object.id, "has no sm_kind");
     }
 
+    std::string texture_name;
+    entry_string(entries, "sm_texture", texture_name);
     sm_tex_id texture = SM_TEX_COUNT;
-    if (!find_texture(object.texture, texture)) {
+    if (!find_texture(texture_name, texture)) {
       return sm_scene_fail(origin, object.id, "names an unknown texture");
     }
 
     rv_color tint{255, 255, 255};
-    const rv_manifest_tree_entry *tint_entry = find_entry(section, "sm_tint");
+    const rv_manifest_tree_entry *tint_entry = find_entry(entries, "sm_tint");
     if (tint_entry != nullptr) {
       if (tint_entry->value.kind != rv_manifest_value_kind::numbers || tint_entry->value.nums.size() != 3) {
         return sm_scene_fail(origin, object.id, "sm_tint must be three numbers");
@@ -200,13 +209,13 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
     if (kind == "billboard") {
       std::string uv_name;
       sm_uvrect uv{};
-      if (!entry_string(section, "sm_uv", uv_name) || !find_uv(uv_name, uv)) {
+      if (!entry_string(entries, "sm_uv", uv_name) || !find_uv(uv_name, uv)) {
         return sm_scene_fail(origin, object.id, "names an unknown sm_uv");
       }
       sm_billboard billboard{};
-      billboard.centre = object.position;
-      billboard.half_width = object.scale.x * 0.5f;
-      billboard.half_height = object.scale.y * 0.5f;
+      billboard.centre = position;
+      billboard.half_width = scale.x * 0.5f;
+      billboard.half_height = scale.y * 0.5f;
       billboard.texture = texture;
       billboard.uv = uv;
       billboard.tint = tint;
@@ -214,13 +223,13 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
     } else if (kind == "decal") {
       std::string uv_name;
       sm_uvrect uv{};
-      if (!entry_string(section, "sm_uv", uv_name) || !find_uv(uv_name, uv)) {
+      if (!entry_string(entries, "sm_uv", uv_name) || !find_uv(uv_name, uv)) {
         return sm_scene_fail(origin, object.id, "names an unknown sm_uv");
       }
       sm_decal decal{};
-      decal.centre = object.position;
-      decal.half_size = object.scale.x * 0.5f;
-      decal.y = object.position.y;
+      decal.centre = position;
+      decal.half_size = scale.x * 0.5f;
+      decal.y = position.y;
       decal.texture = texture;
       decal.uv = uv;
       decal.tint = tint;
@@ -228,47 +237,47 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
     } else if (kind == "trigger") {
       std::string trigger_name;
       int trigger_id = SM_TRIGGER_NONE;
-      if (!entry_string(section, "sm_trigger", trigger_name) ||
+      if (!entry_string(entries, "sm_trigger", trigger_name) ||
           !find_id(SM_TRIGGER_NAMES, std::size(SM_TRIGGER_NAMES), trigger_name, trigger_id)) {
         return sm_scene_fail(origin, object.id, "names an unknown sm_trigger");
       }
       sm_trigger trigger{};
-      trigger.area.x0 = object.position.x - object.scale.x * 0.5f;
-      trigger.area.x1 = object.position.x + object.scale.x * 0.5f;
-      trigger.area.z0 = object.position.z - object.scale.z * 0.5f;
-      trigger.area.z1 = object.position.z + object.scale.z * 0.5f;
+      trigger.area.x0 = position.x - scale.x * 0.5f;
+      trigger.area.x1 = position.x + scale.x * 0.5f;
+      trigger.area.z0 = position.z - scale.z * 0.5f;
+      trigger.area.z1 = position.z + scale.z * 0.5f;
       trigger.id = static_cast<sm_trigger_id>(trigger_id);
       trigger.active = true;
       out.triggers.push_back(trigger);
     } else if (kind == "interactable") {
       std::string interact_name;
       int interact_kind = SM_INTERACT_NONE;
-      if (!entry_string(section, "sm_interact", interact_name) ||
+      if (!entry_string(entries, "sm_interact", interact_name) ||
           !find_id(SM_INTERACT_NAMES, std::size(SM_INTERACT_NAMES), interact_name, interact_kind)) {
         return sm_scene_fail(origin, object.id, "names an unknown sm_interact");
       }
       sm_interactable interactable{};
-      interactable.position = object.position;
+      interactable.position = position;
       interactable.kind = static_cast<sm_interact_kind>(interact_kind);
-      interactable.radius = object.scale.x * 0.5f;
+      interactable.radius = scale.x * 0.5f;
       interactable.active = true;
       out.interactables.push_back(interactable);
     } else if (kind == "lamp") {
       int index = -1;
-      if (!entry_int(section, "sm_index", index) || index < 0 || index > 4) {
+      if (!entry_int(entries, "sm_index", index) || index < 0 || index > 4) {
         return sm_scene_fail(origin, object.id, "needs sm_index 0..4");
       }
       sm_lamp lamp{};
-      lamp.base = object.position;
+      lamp.base = position;
       lamp.index = index;
       out.lamps.push_back(lamp);
     } else if (kind == "enemy_spawn") {
-      out.enemy_spawns.push_back(object.position);
+      out.enemy_spawns.push_back(position);
     } else if (kind == "brick_spawn") {
-      out.brick_spawns.push_back(object.position);
+      out.brick_spawns.push_back(position);
     } else if (kind == "player_start") {
-      out.player_start = object.position;
-      out.player_yaw = object.rotation.y * SM_DEG_TO_RAD;
+      out.player_start = position;
+      out.player_yaw = rotation.y * SM_DEG_TO_RAD;
     } else {
       return sm_scene_fail(origin, object.id, "has an unknown sm_kind");
     }

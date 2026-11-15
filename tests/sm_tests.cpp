@@ -12,6 +12,8 @@
 #include <sstream>
 #include <string>
 
+#include <unistd.h>
+
 #include "pdk/rv_err.h"
 
 #include "sm_assets.hpp"
@@ -632,105 +634,123 @@ void test_scene_file_parses_every_kind() {
 
     const char* text = R"(
 [scene]
-version = "0.3"
+version = "2.5"
 
 [[object]]
 id = "b1"
-kind = "mesh"
-position = [1, 2, 3]
-rotation = [0, 0, 0]
-scale = [4, 6, 1]
-mesh = ""
-texture = "items.mppctex"
+sm_texture = "items.mppctex"
 sm_kind = "billboard"
 sm_uv = "BRICK_WORLD"
 sm_tint = [10, 20, 30]
 
+[[component]]
+object = "b1"
+name = "transform"
+position = [1, 2, 3]
+rotation = [0, 0, 0]
+scale = [4, 6, 1]
+
 [[object]]
 id = "d1"
-kind = "mesh"
-position = [5, 0.1, 7]
-rotation = [0, 0, 0]
-scale = [8, 1, 8]
-mesh = ""
-texture = "items.mppctex"
+sm_texture = "items.mppctex"
 sm_kind = "decal"
 sm_uv = "PIPE_WORLD"
 
+[[component]]
+object = "d1"
+name = "transform"
+position = [5, 0.1, 7]
+rotation = [0, 0, 0]
+scale = [8, 1, 8]
+
 [[object]]
 id = "t1"
-kind = "mesh"
-position = [0, 0, 0]
-rotation = [0, 0, 0]
-scale = [4, 1, 6]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "leave_home"
 
+[[component]]
+object = "t1"
+name = "transform"
+position = [0, 0, 0]
+rotation = [0, 0, 0]
+scale = [4, 1, 6]
+
 [[object]]
 id = "i1"
-kind = "mesh"
-position = [2, 0, 2]
-rotation = [0, 0, 0]
-scale = [3, 1, 1]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "interactable"
 sm_interact = "brick"
 
+[[component]]
+object = "i1"
+name = "transform"
+position = [2, 0, 2]
+rotation = [0, 0, 0]
+scale = [3, 1, 1]
+
 [[object]]
 id = "l1"
-kind = "mesh"
-position = [10, 0, 10]
-rotation = [0, 0, 0]
-scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "lamp"
 sm_index = 2
 
+[[component]]
+object = "l1"
+name = "transform"
+position = [10, 0, 10]
+rotation = [0, 0, 0]
+scale = [0.3, 0.3, 0.3]
+
 [[object]]
 id = "e1"
-kind = "mesh"
+sm_texture = ""
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "e1"
+name = "transform"
 position = [1, 1, 1]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "enemy_spawn"
 
 [[object]]
 id = "k1"
-kind = "mesh"
+sm_texture = ""
+sm_kind = "brick_spawn"
+
+[[component]]
+object = "k1"
+name = "transform"
 position = [2, 2, 2]
 rotation = [0, 0, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "brick_spawn"
 
 [[object]]
 id = "p1"
-kind = "mesh"
+sm_texture = ""
+sm_kind = "player_start"
+
+[[component]]
+object = "p1"
+name = "transform"
 position = [0, 0, 5]
 rotation = [0, 45, 0]
 scale = [0.3, 0.3, 0.3]
-mesh = ""
-texture = ""
-sm_kind = "player_start"
 
 [[object]]
 id = "x1"
-kind = "mesh"
-position = [9, 9, 9]
-rotation = [0, 0, 0]
-scale = [1, 1, 1]
-mesh = ""
-texture = ""
+sm_texture = ""
 sm_kind = "billboard"
 sm_min_shifts = 5
 sm_max_shifts = 5
+
+[[component]]
+object = "x1"
+name = "transform"
+position = [9, 9, 9]
+rotation = [0, 0, 0]
+scale = [1, 1, 1]
 )";
 
     sm_scene scene{};
@@ -806,21 +826,136 @@ void test_scene_file_rejects_unknown_kind() {
 
     const char* text = R"(
 [scene]
-version = "0.3"
+version = "2.5"
 
 [[object]]
 id = "u1"
-kind = "mesh"
+sm_texture = ""
+sm_kind = "spaceship"
+
+[[component]]
+object = "u1"
+name = "transform"
 position = [0, 0, 0]
 rotation = [0, 0, 0]
 scale = [1, 1, 1]
-mesh = ""
-texture = ""
-sm_kind = "spaceship"
 )";
 
     sm_scene scene{};
     CHECK(sm_scene_file_parse(text, "test", 0, scene) < 0);
+}
+
+// Reference counts taken from the pre-port files (grep of sm_kind per file).
+// home.scene.toml carries sm_min/max_shifts windows (tv [5,5]; decals [0,3],
+// [0,3], [0,2], [0,0], [0,0]), so no single shifts value places everything:
+// home is counted at shifts 0 (all five decals, two interactables) and at
+// shifts 5 (the television, no decals). Street and factory have no windows.
+struct placement_counts {
+    size_t billboards, decals, triggers, interactables, lamps, enemy_spawns, brick_spawns;
+};
+
+placement_counts counts_of(const sm_scene& s) {
+    return {s.billboards.size(), s.decals.size(), s.triggers.size(), s.interactables.size(),
+            s.lamps.size(), s.enemy_spawns.size(), s.brick_spawns.size()};
+}
+
+bool same_counts(const placement_counts& a, const placement_counts& b) {
+    return a.billboards == b.billboards && a.decals == b.decals && a.triggers == b.triggers &&
+           a.interactables == b.interactables && a.lamps == b.lamps &&
+           a.enemy_spawns == b.enemy_spawns && a.brick_spawns == b.brick_spawns;
+}
+
+void test_real_scene_files_keep_their_placements() {
+    CASE("scene file: the three real scenes place what they placed before the port");
+
+    struct ref { sm_area area; int shifts; placement_counts counts; float sx, sy, sz; };
+    const ref refs[] = {
+        {SM_AREA_HOME,    0, {3, 5, 1, 2, 0, 0, 0}, 1.29999995f, 0.0f, 1.95000005f},
+        {SM_AREA_HOME,    5, {3, 0, 1, 3, 0, 0, 0}, 1.29999995f, 0.0f, 1.95000005f},
+        {SM_AREA_STREET,  0, {0, 8, 1, 0, 5, 12, 5}, -1.0f, 0.0f, -3.0f},
+        {SM_AREA_FACTORY, 0, {0, 4, 2, 1, 0, 6, 0}, 0.0f, 0.0f, 1.60000002f},
+    };
+    placement_counts total{};
+    for (const ref& r : refs) {
+        const std::string text = read_area_scene_text(r.area);
+        CHECK(!text.empty());
+        sm_scene scene{};
+        CHECK(sm_scene_file_parse(text, area_scene_name(r.area), r.shifts, scene) == 0);
+        CHECK(same_counts(counts_of(scene), r.counts));
+        // player_start is a single position; each file has exactly one.
+        CHECK(std::fabs(scene.player_start.x - r.sx) < 1e-3f);
+        CHECK(std::fabs(scene.player_start.y - r.sy) < 1e-3f);
+        CHECK(std::fabs(scene.player_start.z - r.sz) < 1e-3f);
+        if (r.area == SM_AREA_HOME && r.shifts == 5) continue;  // already counted at 0, except the tv
+        total.billboards += r.counts.billboards; total.decals += r.counts.decals;
+        total.triggers += r.counts.triggers; total.interactables += r.counts.interactables;
+        total.lamps += r.counts.lamps; total.enemy_spawns += r.counts.enemy_spawns;
+        total.brick_spawns += r.counts.brick_spawns;
+    }
+    total.interactables += 1;  // the television, home at shifts 5
+    // 17 decals incl. home's five; totals over the three files.
+    CHECK(total.billboards == 3 && total.decals == 17 && total.triggers == 4 &&
+          total.interactables == 4 && total.lamps == 5 && total.enemy_spawns == 18 &&
+          total.brick_spawns == 5);
+}
+
+void test_scene_file_refuses_object_without_id() {
+    CASE("scene file: an object without id is refused and the error names the origin");
+
+    const char* text = R"(
+[scene]
+version = "2.5"
+
+[[object]]
+sm_kind = "enemy_spawn"
+sm_texture = ""
+
+[[component]]
+object = "nope"
+name = "transform"
+position = [0, 0, 0]
+)";
+
+    sm_scene scene{};
+    std::fflush(stderr);
+    // capture stderr to a file to read back the message
+    const std::string path = std::string(SM_DISC_DIR) + "/build/sm_noid_stderr.txt";
+    const int saved_fd = dup(fileno(stderr));
+    FILE* saved = std::freopen(path.c_str(), "w", stderr);
+    const int64_t rc = sm_scene_file_parse(text, "broken_origin.scene.toml", 0, scene);
+    std::fflush(stderr);
+    dup2(saved_fd, fileno(stderr)); // put stderr back on the terminal
+    close(saved_fd);
+    std::string message;
+    if (saved) {
+        std::ifstream in(path);
+        std::ostringstream buf;
+        buf << in.rdbuf();
+        message = buf.str();
+    }
+    std::remove(path.c_str());
+    CHECK(rc < 0);
+    CHECK(scene.enemy_spawns.empty());
+    CHECK(message.find("broken_origin.scene.toml") != std::string::npos);
+}
+
+void test_scene_file_keeps_one_real_objects_transform() {
+    CASE("scene file: home's Chandelier keeps its position and scale");
+
+    // Pre-port values: position [1.70000005, 2.25999999, 2.04999995],
+    // rotation [0,0,0], scale [0.600000024, 0.439999998, 0.3]. No real object
+    // has a non-zero rotation.y (the fixture above covers 45 degrees).
+    sm_scene scene{};
+    CHECK(sm_scene_file_parse(read_area_scene_text(SM_AREA_HOME), "home", 0, scene) == 0);
+    bool found = false;
+    for (const sm_billboard& b : scene.billboards) {
+        if (std::fabs(b.centre.x - 1.7f) > 1e-3f) continue;
+        if (std::fabs(b.centre.y - 2.26f) > 1e-3f || std::fabs(b.centre.z - 2.05f) > 1e-3f) continue;
+        found = true;
+        CHECK(std::fabs(b.half_width - 0.3f) < 1e-3f);
+        CHECK(std::fabs(b.half_height - 0.22f) < 1e-3f);
+    }
+    CHECK(found);
 }
 
 }  // namespace
@@ -853,6 +988,9 @@ int main() {
 
     test_scene_file_parses_every_kind();
     test_scene_file_rejects_unknown_kind();
+    test_real_scene_files_keep_their_placements();
+    test_scene_file_refuses_object_without_id();
+    test_scene_file_keeps_one_real_objects_transform();
 
     std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
