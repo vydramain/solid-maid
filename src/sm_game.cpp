@@ -434,9 +434,10 @@ void sm_game::initialize(rv_pdko *pdk, sm_assets &assets, sm_gfx &gfx,
   autopilot_.enable_from_environment();
   if (autopilot_.enabled() && sound_) {
     std::fprintf(stderr,
-                 "[play] sound bank: %d missing, %lld bytes of %d KiB sound RAM\n",
+                 "[play] sound bank: %d missing, %lld bytes of %lld KiB sound RAM\n",
                  sound_->missing(),
-                 static_cast<long long>(sound_->sound_bytes()), 1024);
+                 static_cast<long long>(sound_->sound_bytes()),
+                 static_cast<long long>(sound_->memory_size() / 1024));
   }
 
   sm_countdown loaded{};

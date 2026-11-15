@@ -51,9 +51,20 @@ files = ["assets/snd/mus_*.wav"]
 # machine has 512 KiB and a disc states here what it needs. At 512 KiB the last
 # eight effects in load order do not fit and play silent.
 [budget.pcca]
+# 18 effects + step slots 44 884 + 37 458 = 839 998 B resident; x1.2 = 1 007 998 B
+# needed, so the 1 MiB (1 048 576 B) default is kept, not raised.
 sound_memory_size = 1048576
 
 [budget.pccv]
+# Largest texture is 256x256 (home_walls, street_facade, street_props).
 texture_max_width = 256
+# Same: height 256.
 texture_max_height = 256
-video_memory_size = 1048576
+# 25 idx4 textures (texels + palettes, 4-aligned, + 16 B head) = 292 784 B;
+# x1.25 = 365 980 B fits in 393 216 B (384 KiB), so VRAM drops from 1 MiB to 384 KiB.
+video_memory_size = 393216
+# Worst sampled frame (every 180 frames, full play run) is 611 primitives; 2048 is 3.3x
+# that, a margin for unsampled peaks, and half the console default 4096.
+frame_capacity = 2048
+
+# [budget.pccg] is left out: the disc draws no models (no rv_cg calls).

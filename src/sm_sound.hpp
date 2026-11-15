@@ -26,6 +26,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "pdk/ca/rv_ca.h"
 #include "pdk/rv_pdko.h"
 
 namespace solidmaid {
@@ -111,6 +112,8 @@ public:
   sm_song area() const { return area_; }
   int missing() const { return missing_; }
   int64_t sound_bytes() const { return sound_bytes_; }
+  // Sound RAM the console grants this disc (disc.toml [budget.pcca]).
+  int64_t memory_size() const { return rv_ca_sound_memory_size(ca_); }
 
   // Fire a one-shot. `gain` scales the authored level, `pan` is -1 left to +1
   // right. Picks a free voice; if every effect voice is busy the oldest is
