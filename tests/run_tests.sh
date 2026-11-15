@@ -27,6 +27,7 @@ g++ -std=c++23 -Wall -Wextra -Werror -g -O1 \
     -I"$DISC_DIR/src" \
     -I"$MPPC_ROOT/pdk/include" \
     -I"$MPPC_ROOT/pdk/lib/include" \
+    -I"$MPPC_ROOT/pdk/kit/include" \
     -DSM_DISC_DIR="\"$DISC_DIR\"" \
     -o "$OUT/sm_tests" \
     "$TEST_DIR/sm_tests.cpp" \

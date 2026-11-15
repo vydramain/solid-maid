@@ -11,6 +11,14 @@ title = "Solidmaid: Alkoldun Vasiliusavich"
 
 [build]
 sources = ["src/*.cpp"]
+sdk = ["kit"]
+
+# Sound. The .wav in assets/snd/ is the source; the burner bakes each one with
+# mppcmusbaker into a headerless raw S16LE mono 44 100 Hz .pcm on the disc, which
+# is what rv_ca::sound_asset_write expects. tools/prep_audio.py writes those
+# working .wav files in assets/snd/ from the originals in assets/sound/.
+[assets]
+files = ["scenes/*.scene.toml", "assets/snd/*.wav", "assets/tex/*.png"]
 
 # Every texture in the game is IDX4 — 16 colours, half a byte per texel, and a
 # palette entry reserved for the cut-out hole wherever the source PNG has alpha.
@@ -20,18 +28,7 @@ sources = ["src/*.cpp"]
 # stipple either way, and 16 entries dither it as well as 256 would. One format
 # for the whole disc also keeps the darkening ramp to one code path: six palettes
 # derived from the tier-0 one, 32 bytes each.
-# Sound. The .wav in assets/snd/ is the source; the burner bakes each one with
-# mppcbaker into a headerless raw S16LE mono 44 100 Hz .pcm on the disc, which
-# is what rv_ca::sound_asset_write expects. tools/prep_audio.py produces the
-# .wav pairs from assets/sound/.
-[sounds]
-files = ["assets/snd/*.wav"]
-
-[assets]
-files = ["scenes/*.scene.toml"]
-
-[textures]
-files = ["assets/tex/*.png"]
+[assets.texture]
 format = "idx4"
 
 # Sound RAM. The resident bank sm_sound.cpp loads — two one-bar music slots,

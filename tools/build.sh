@@ -29,11 +29,11 @@ fi
 
 CONSOLE="$MPPC_ROOT/build-dev/pconsole/3dmppc"
 BURNER="$MPPC_ROOT/build-dev/pconsole/mppcburner"
-BAKER="$MPPC_ROOT/build-dev/pconsole/mppcbaker"
+BAKERS="$MPPC_ROOT/build-dev/pconsole"
 OUT_DIR="$DISC_DIR/build"
 DISC="$OUT_DIR/solid-maid.mppcdisc"
 
-for tool in "$CONSOLE" "$BURNER" "$BAKER"; do
+for tool in "$CONSOLE" "$BURNER"; do
     if [[ ! -x "$tool" ]]; then
         echo "missing: $tool" >&2
         echo "build the console and its tools first, from $MPPC_ROOT:" >&2
@@ -46,7 +46,7 @@ done
 mkdir -p "$OUT_DIR"
 
 echo "== burning =="
-"$BURNER" build "$DISC_DIR" -o "$DISC" --baker "$BAKER" --keep-build="$OUT_DIR/burn"
+"$BURNER" build "$DISC_DIR" -o "$DISC" --baker "$BAKERS" --keep-build="$OUT_DIR/burn"
 echo
 "$BURNER" inspect "$DISC"
 
