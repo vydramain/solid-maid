@@ -18,7 +18,13 @@ sdk = ["kit"]
 # is what rv_ca::sound_asset_write expects. tools/prep_audio.py writes those
 # working .wav files in assets/snd/ from the originals in assets/sound/.
 [assets]
-files = ["scenes/*.scene.toml", "assets/snd/sfx_*.wav", "assets/tex/*.png"]
+files = [
+    "scenes/home.scene.toml",
+    "scenes/street.scene.toml",
+    "scenes/factory.scene.toml",
+    "assets/snd/sfx_*.wav",
+    "assets/tex/*.png",
+]
 
 # Every texture in the game is IDX4 — 16 colours, half a byte per texel, and a
 # palette entry reserved for the cut-out hole wherever the source PNG has alpha.
