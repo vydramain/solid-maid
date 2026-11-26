@@ -5,6 +5,7 @@
 // real input, the real medium or real memory is checked by a runtime probe
 // instead — see tools/build.sh smoke / play. Substituting a unit test for one
 // of those would be checking that the game agrees with itself.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -15,6 +16,7 @@
 #include <unistd.h>
 
 #include "pdk/rv_err.h"
+#include "pdkkit/scene/rv_scene.hpp"
 
 #include "sm_pdk_stubs.hpp"
 
@@ -488,8 +490,8 @@ const char* area_scene_name(sm_area area) {
 
 // Reads scenes/<area>.scene.toml from the disc source tree, or "" if it is
 // not there yet — sm_build_area treats an empty text as "no placements".
-std::string read_area_scene_text(sm_area area) {
-    const std::string path = std::string(SM_DISC_DIR) + "/scenes/" + area_scene_name(area);
+std::string read_area_scene_text(sm_area area, const std::string& directory = SM_DISC_DIR "/scenes") {
+    const std::string path = directory + "/" + area_scene_name(area);
     std::ifstream file(path, std::ios::binary);
     if (!file) return "";
     std::ostringstream buffer;
@@ -633,15 +635,44 @@ void test_factory_offers_the_work_and_the_ending() {
 
 // ── the scene file loader ────────────────────────────────────────────────────
 
+int64_t parse_scene_with_diagnostic(const char* text, const char* origin, sm_scene& scene,
+                                    std::string& message) {
+    std::fflush(stderr);
+    // capture stderr to a file to read back the message
+    const std::string path = std::string(SM_DISC_DIR) + "/build/sm_scene_stderr.txt";
+    const int saved_fd = dup(fileno(stderr));
+    FILE* saved = std::freopen(path.c_str(), "w", stderr);
+    const int64_t rc = sm_scene_file_parse(text, origin, 0, scene);
+    std::fflush(stderr);
+    dup2(saved_fd, fileno(stderr)); // put stderr back on the terminal
+    close(saved_fd);
+    if (saved) {
+        std::ifstream in(path);
+        std::ostringstream buf;
+        buf << in.rdbuf();
+        message = buf.str();
+    }
+    std::remove(path.c_str());
+    return rc;
+}
+
 void test_scene_file_parses_every_kind() {
-    CASE("scene file: one object per sm_kind, and a window that excludes one");
+    CASE("scene file: solid_maid components load every kind and honor inclusive shift bounds");
 
     const char* text = R"(
 [scene]
-version = "2.5"
 
 [[object]]
 id = "b1"
+
+[[component]]
+object = "b1"
+name = "other"
+sm_kind = "enemy_spawn"
+
+[[component]]
+object = "b1"
+name = "solid_maid"
 sm_texture = "items.mppctex"
 sm_kind = "billboard"
 sm_uv = "BRICK_WORLD"
@@ -656,6 +687,10 @@ scale = [4, 6, 1]
 
 [[object]]
 id = "d1"
+
+[[component]]
+object = "d1"
+name = "solid_maid"
 sm_texture = "items.mppctex"
 sm_kind = "decal"
 sm_uv = "PIPE_WORLD"
@@ -669,6 +704,10 @@ scale = [8, 1, 8]
 
 [[object]]
 id = "t1"
+
+[[component]]
+object = "t1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "leave_home"
@@ -682,6 +721,10 @@ scale = [4, 1, 6]
 
 [[object]]
 id = "i1"
+
+[[component]]
+object = "i1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "interactable"
 sm_interact = "brick"
@@ -695,6 +738,10 @@ scale = [3, 1, 1]
 
 [[object]]
 id = "l1"
+
+[[component]]
+object = "l1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "lamp"
 sm_index = 2
@@ -708,6 +755,10 @@ scale = [0.3, 0.3, 0.3]
 
 [[object]]
 id = "e1"
+
+[[component]]
+object = "e1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -720,6 +771,10 @@ scale = [0.3, 0.3, 0.3]
 
 [[object]]
 id = "k1"
+
+[[component]]
+object = "k1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -732,6 +787,10 @@ scale = [0.3, 0.3, 0.3]
 
 [[object]]
 id = "p1"
+
+[[component]]
+object = "p1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "player_start"
 
@@ -744,10 +803,15 @@ scale = [0.3, 0.3, 0.3]
 
 [[object]]
 id = "x1"
-sm_texture = ""
+
+[[component]]
+object = "x1"
+name = "solid_maid"
+sm_texture = "items.mppctex"
 sm_kind = "billboard"
-sm_min_shifts = 5
-sm_max_shifts = 5
+sm_uv = "PIPE_WORLD"
+sm_min_shifts = 2
+sm_max_shifts = 4
 
 [[component]]
 object = "x1"
@@ -758,7 +822,9 @@ scale = [1, 1, 1]
 )";
 
     sm_scene scene{};
-    CHECK(sm_scene_file_parse(text, "test", 3, scene) == 0);
+    const int64_t rc = sm_scene_file_parse(text, "component placements", 1, scene);
+    CHECK(rc == RV_OK);
+    if (rc != RV_OK) return;
 
     CHECK(scene.billboards.size() == 1);
     if (scene.billboards.size() == 1) {
@@ -821,19 +887,29 @@ scale = [1, 1, 1]
     const float expected_yaw = 45.0f * 3.14159265358979323846f / 180.0f;
     CHECK(std::fabs(scene.player_yaw - expected_yaw) < 1e-5f);
 
-    // x1's window is [5, 5]; shifts_remaining = 3 falls outside it.
-    CHECK(scene.billboards.size() == 1);
+    for (int shifts : {2, 3, 4, 5}) {
+        sm_scene windowed{};
+        CHECK(sm_scene_file_parse(text, "component placements", shifts, windowed) == RV_OK);
+        CHECK(windowed.billboards.size() == (shifts <= 4 ? 2u : 1u));
+        if (windowed.billboards.size() == 2) {
+            CHECK(windowed.billboards[0].centre.x == 1);
+            CHECK(windowed.billboards[1].centre.x == 9);
+        }
+    }
 }
 
 void test_scene_file_rejects_unknown_kind() {
-    CASE("scene file: an unknown sm_kind is fatal, not skipped");
+    CASE("scene file: an unknown sm_kind is reported for its component object");
 
     const char* text = R"(
 [scene]
-version = "2.5"
 
 [[object]]
 id = "u1"
+
+[[component]]
+object = "u1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "spaceship"
 
@@ -846,7 +922,35 @@ scale = [1, 1, 1]
 )";
 
     sm_scene scene{};
-    CHECK(sm_scene_file_parse(text, "test", 0, scene) < 0);
+    std::string message;
+    CHECK(parse_scene_with_diagnostic(text, "unknown_kind.scene.toml", scene, message) == RV_ERR_INVAL);
+    CHECK(message.find("unknown_kind.scene.toml") != std::string::npos);
+    CHECK(message.find("u1") != std::string::npos);
+    CHECK(message.find("unknown sm_kind") != std::string::npos);
+}
+
+void test_scene_file_rejects_non_integer_shift_bounds() {
+    CASE("scene file: shift bounds in solid_maid are integers");
+
+    for (const char* bound : {"sm_min_shifts", "sm_max_shifts"}) {
+        const std::string text = std::string(R"(
+[scene]
+
+[[object]]
+id = "spawn"
+
+[[component]]
+object = "spawn"
+name = "solid_maid"
+sm_kind = "enemy_spawn"
+)") + bound + " = \"three\"\n";
+
+        sm_scene scene{};
+        std::string message;
+        CHECK(parse_scene_with_diagnostic(text.c_str(), "invalid_shifts.scene.toml", scene, message) == RV_ERR_INVAL);
+        CHECK(message.find(std::string(bound) + " must be an integer") != std::string::npos);
+        CHECK(scene.enemy_spawns.empty());
+    }
 }
 
 // Reference counts taken from the pre-port files (grep of sm_kind per file).
@@ -903,6 +1007,68 @@ void test_real_scene_files_keep_their_placements() {
           total.brick_spawns == 5);
 }
 
+// Compare authored values independently of comments, component order, and number spelling.
+std::string canonical_scene(rv_pdkkit::rv_scene scene) {
+    scene.preamble.clear();
+    for (rv_pdkkit::rv_scene_component& component : scene.components) {
+        std::ranges::sort(component.fields, {}, &rv_pdklib::rv_manifest_tree_entry::key);
+        for (rv_pdklib::rv_manifest_tree_entry& field : component.fields) {
+            field.value.num_text.clear();
+            field.value.nums_text.clear();
+        }
+    }
+    std::ranges::stable_sort(scene.components, {}, &rv_pdkkit::rv_scene_component::name);
+    return rv_pdkkit::rv_scene_render(scene);
+}
+
+void test_scene_file_round_trip(sm_area area, const char* saved_directory) {
+    const char* name = area_scene_name(area);
+    CASE(name);
+
+    const std::string source = read_area_scene_text(area);
+    rv_pdkkit::rv_scene before;
+    std::string error;
+    CHECK(!source.empty());
+    const int parsed = rv_pdkkit::rv_scene_parse(source, name, before, error);
+    CHECK(parsed == 0);
+    if (parsed != 0) return;
+
+    CHECK(std::ranges::none_of(before.scene_extra, [](const auto& field) {
+        return field.key == "version";
+    }));
+    std::size_t game_components = 0;
+    for (const rv_pdkkit::rv_scene_component& component : before.components) {
+        if (component.name == "solid_maid") ++game_components;
+    }
+    CHECK(game_components == before.objects.size());
+    CHECK(std::ranges::none_of(before.objects, [](const auto& object) {
+        return std::ranges::any_of(object.extra, [](const auto& field) {
+            return field.key.starts_with("sm_");
+        });
+    }));
+
+    // The editor uses this PDK writer. CI can exercise its serialization without
+    // a display; pass a directory of GUI-saved copies to check the full path.
+    const std::string saved = saved_directory ? read_area_scene_text(area, saved_directory)
+                                              : rv_pdkkit::rv_scene_render(before);
+    CHECK(!saved.empty());
+    rv_pdkkit::rv_scene after;
+    CHECK(rv_pdkkit::rv_scene_parse(saved, name, after, error) == 0);
+    CHECK(canonical_scene(before) == canonical_scene(after));
+
+    for (int shifts = 0; shifts <= 5; ++shifts) {
+        sm_scene original{};
+        sm_scene reloaded{};
+        CHECK(sm_scene_file_parse(source, name, shifts, original) == RV_OK);
+        CHECK(sm_scene_file_parse(saved, name, shifts, reloaded) == RV_OK);
+        CHECK(same_counts(counts_of(original), counts_of(reloaded)));
+        CHECK(original.player_start.x == reloaded.player_start.x);
+        CHECK(original.player_start.y == reloaded.player_start.y);
+        CHECK(original.player_start.z == reloaded.player_start.z);
+        CHECK(original.player_yaw == reloaded.player_yaw);
+    }
+}
+
 void test_scene_file_refuses_object_without_id() {
     CASE("scene file: an object without id is refused and the error names the origin");
 
@@ -921,24 +1087,8 @@ position = [0, 0, 0]
 )";
 
     sm_scene scene{};
-    std::fflush(stderr);
-    // capture stderr to a file to read back the message
-    const std::string path = std::string(SM_DISC_DIR) + "/build/sm_noid_stderr.txt";
-    const int saved_fd = dup(fileno(stderr));
-    FILE* saved = std::freopen(path.c_str(), "w", stderr);
-    const int64_t rc = sm_scene_file_parse(text, "broken_origin.scene.toml", 0, scene);
-    std::fflush(stderr);
-    dup2(saved_fd, fileno(stderr)); // put stderr back on the terminal
-    close(saved_fd);
     std::string message;
-    if (saved) {
-        std::ifstream in(path);
-        std::ostringstream buf;
-        buf << in.rdbuf();
-        message = buf.str();
-    }
-    std::remove(path.c_str());
-    CHECK(rc < 0);
+    CHECK(parse_scene_with_diagnostic(text, "broken_origin.scene.toml", scene, message) < 0);
     CHECK(scene.enemy_spawns.empty());
     CHECK(message.find("broken_origin.scene.toml") != std::string::npos);
 }
@@ -1174,9 +1324,37 @@ void test_frame_window_over_share() {
     CHECK(w.over_share(0.0f) == 1.0f);
 }
 
+void test_scenes(const char* saved_directory) {
+    test_areas_are_buildable_at_every_tier();
+    test_home_dresses_to_the_countdown();
+    test_street_keeps_its_poles();
+    test_factory_offers_the_work_and_the_ending();
+
+    test_scene_file_parses_every_kind();
+    test_scene_file_rejects_unknown_kind();
+    test_scene_file_rejects_non_integer_shift_bounds();
+    test_real_scene_files_keep_their_placements();
+    test_scene_file_refuses_object_without_id();
+    test_scene_file_keeps_one_real_objects_transform();
+
+    for (sm_area area : {SM_AREA_HOME, SM_AREA_STREET, SM_AREA_FACTORY}) {
+        test_scene_file_round_trip(area, saved_directory);
+    }
+}
+
 }  // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc > 1) {
+        if ((argc != 2 && argc != 3) || std::strcmp(argv[1], "--scenes") != 0) {
+            std::fprintf(stderr, "usage: %s [--scenes [saved-scenes-dir]]\n", argv[0]);
+            return 2;
+        }
+        test_scenes(argc == 3 ? argv[2] : nullptr);
+        std::printf("\n%d checks, %d failures\n", g_checks, g_failures);
+        return g_failures == 0 ? 0 : 1;
+    }
+
     std::printf("solidmaid unit tests\n\n");
 
     test_countdown_derivation();
@@ -1197,16 +1375,7 @@ int main() {
     test_exhale_leads_the_player();
     test_line_of_sight();
 
-    test_areas_are_buildable_at_every_tier();
-    test_home_dresses_to_the_countdown();
-    test_street_keeps_its_poles();
-    test_factory_offers_the_work_and_the_ending();
-
-    test_scene_file_parses_every_kind();
-    test_scene_file_rejects_unknown_kind();
-    test_real_scene_files_keep_their_placements();
-    test_scene_file_refuses_object_without_id();
-    test_scene_file_keeps_one_real_objects_transform();
+    test_scenes(nullptr);
 
     test_music_bar_order();
     test_music_bar_cap();

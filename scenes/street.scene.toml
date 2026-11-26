@@ -5,13 +5,16 @@
 # sm_build_street used to push them.
 
 [scene]
-version = "2.5"
 
 # Out of the entrance, facing straight down the lane. There is exactly one
 # direction to walk and the route never branches.
 [[object]]
 id = "a064a727"
 parent = ""
+
+[[component]]
+object = "a064a727"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "player_start"
 
@@ -32,6 +35,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "88ec3881"
 parent = ""
+
+[[component]]
+object = "88ec3881"
+name = "solid_maid"
 sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 0
@@ -51,6 +58,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "ec78821b"
 parent = ""
+
+[[component]]
+object = "ec78821b"
+name = "solid_maid"
 sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 1
@@ -70,6 +81,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "0f95ead0"
 parent = ""
+
+[[component]]
+object = "0f95ead0"
+name = "solid_maid"
 sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 2
@@ -89,6 +104,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "597c2d9f"
 parent = ""
+
+[[component]]
+object = "597c2d9f"
+name = "solid_maid"
 sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 3
@@ -108,6 +127,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "ee32116b"
 parent = ""
+
+[[component]]
+object = "ee32116b"
+name = "solid_maid"
 sm_texture = "street_lamp.mppctex"
 sm_kind = "lamp"
 sm_index = 4
@@ -130,6 +153,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "b77842da"
 parent = ""
+
+[[component]]
+object = "b77842da"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "MANHOLE"
@@ -149,6 +176,10 @@ scale = [1, 0.3, 1]
 [[object]]
 id = "9dca4ed6"
 parent = ""
+
+[[component]]
+object = "9dca4ed6"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "PUDDLE"
@@ -168,6 +199,10 @@ scale = [2.20000005, 0.3, 2.20000005]
 [[object]]
 id = "b3bacd3a"
 parent = ""
+
+[[component]]
+object = "b3bacd3a"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "PUDDLE"
@@ -187,6 +222,10 @@ scale = [2.4000001, 0.3, 2.4000001]
 [[object]]
 id = "8056d004"
 parent = ""
+
+[[component]]
+object = "8056d004"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "MUD"
@@ -206,6 +245,10 @@ scale = [2.79999995, 0.3, 2.79999995]
 [[object]]
 id = "257b194f"
 parent = ""
+
+[[component]]
+object = "257b194f"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "CROSSING"
@@ -225,6 +268,10 @@ scale = [3.79999995, 0.3, 3.79999995]
 [[object]]
 id = "93cdb276"
 parent = ""
+
+[[component]]
+object = "93cdb276"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "PUDDLE"
@@ -244,6 +291,10 @@ scale = [2.4000001, 0.3, 2.4000001]
 [[object]]
 id = "0de57f9f"
 parent = ""
+
+[[component]]
+object = "0de57f9f"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "MUD"
@@ -263,6 +314,10 @@ scale = [3, 0.3, 3]
 [[object]]
 id = "d8bf8053"
 parent = ""
+
+[[component]]
+object = "d8bf8053"
+name = "solid_maid"
 sm_texture = "street_ground.mppctex"
 sm_kind = "decal"
 sm_uv = "MANHOLE"
@@ -284,6 +339,10 @@ scale = [1, 0.3, 1]
 [[object]]
 id = "ac053281"
 parent = ""
+
+[[component]]
+object = "ac053281"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -302,6 +361,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "8d0f4dd1"
 parent = ""
+
+[[component]]
+object = "8d0f4dd1"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -320,6 +383,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "8978fa41"
 parent = ""
+
+[[component]]
+object = "8978fa41"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -338,6 +405,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "15aed4ef"
 parent = ""
+
+[[component]]
+object = "15aed4ef"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -356,6 +427,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "afb8d901"
 parent = ""
+
+[[component]]
+object = "afb8d901"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -374,6 +449,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "e9c9e70b"
 parent = ""
+
+[[component]]
+object = "e9c9e70b"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -392,6 +471,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "6404011e"
 parent = ""
+
+[[component]]
+object = "6404011e"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -410,6 +493,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "7514b355"
 parent = ""
+
+[[component]]
+object = "7514b355"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -428,6 +515,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "426a7375"
 parent = ""
+
+[[component]]
+object = "426a7375"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -446,6 +537,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "74c2ea23"
 parent = ""
+
+[[component]]
+object = "74c2ea23"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -464,6 +559,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "650081f5"
 parent = ""
+
+[[component]]
+object = "650081f5"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -482,6 +581,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "7d5ac2fb"
 parent = ""
+
+[[component]]
+object = "7d5ac2fb"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "enemy_spawn"
 
@@ -501,6 +604,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "b55666bc"
 parent = ""
+
+[[component]]
+object = "b55666bc"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -519,6 +626,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "d1e57aa8"
 parent = ""
+
+[[component]]
+object = "d1e57aa8"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -537,6 +648,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "5399d8cc"
 parent = ""
+
+[[component]]
+object = "5399d8cc"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -555,6 +670,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "f1d748b2"
 parent = ""
+
+[[component]]
+object = "f1d748b2"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -573,6 +692,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "848d5ace"
 parent = ""
+
+[[component]]
+object = "848d5ace"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "brick_spawn"
 
@@ -592,6 +715,10 @@ scale = [0.3, 0.3, 0.3]
 [[object]]
 id = "2793ad3a"
 parent = ""
+
+[[component]]
+object = "2793ad3a"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "enter_factory"

@@ -4,11 +4,14 @@
 # start move here, in the order sm_build_home used to push them.
 
 [scene]
-version = "2.5"
 
 [[object]]
 id = "2df9f90c"
 parent = ""
+
+[[component]]
+object = "2df9f90c"
+name = "solid_maid"
 sm_texture = "home_furniture.mppctex"
 sm_kind = "billboard"
 sm_uv = "CHANDELIER"
@@ -28,6 +31,10 @@ scale = [0.600000024, 0.439999998, 0.3]
 [[object]]
 id = "ce3deb2e"
 parent = ""
+
+[[component]]
+object = "ce3deb2e"
+name = "solid_maid"
 sm_texture = "items.mppctex"
 sm_kind = "billboard"
 sm_uv = "BRICK_WORLD"
@@ -47,6 +54,10 @@ scale = [0.319999993, 0.280000001, 0.3]
 [[object]]
 id = "7f9c9e8f"
 parent = ""
+
+[[component]]
+object = "7f9c9e8f"
+name = "solid_maid"
 sm_texture = "items.mppctex"
 sm_kind = "billboard"
 sm_uv = "PIPE_WORLD"
@@ -66,6 +77,10 @@ scale = [0.200000003, 1.03999996, 0.3]
 [[object]]
 id = "6f9e6fbe"
 parent = ""
+
+[[component]]
+object = "6f9e6fbe"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "interactable"
 sm_interact = "television"
@@ -87,6 +102,10 @@ scale = [2.4000001, 0.3, 0.3]
 [[object]]
 id = "ce458bd6"
 parent = ""
+
+[[component]]
+object = "ce458bd6"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "interactable"
 sm_interact = "brick"
@@ -106,6 +125,10 @@ scale = [2, 0.3, 0.3]
 [[object]]
 id = "51f5b1cc"
 parent = ""
+
+[[component]]
+object = "51f5b1cc"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "interactable"
 sm_interact = "pipe"
@@ -125,6 +148,10 @@ scale = [2, 0.3, 0.3]
 [[object]]
 id = "1df86a59"
 parent = ""
+
+[[component]]
+object = "1df86a59"
+name = "solid_maid"
 sm_texture = "home_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "LINO_DENTS"
@@ -146,6 +173,10 @@ scale = [0.600000024, 0.3, 0.600000024]
 [[object]]
 id = "f1ba16fb"
 parent = ""
+
+[[component]]
+object = "f1ba16fb"
+name = "solid_maid"
 sm_texture = "home_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "LINO_DENTS"
@@ -167,6 +198,10 @@ scale = [0.600000024, 0.3, 0.600000024]
 [[object]]
 id = "5f97dff8"
 parent = ""
+
+[[component]]
+object = "5f97dff8"
+name = "solid_maid"
 sm_texture = "home_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "LINO_RING"
@@ -188,6 +223,10 @@ scale = [0.839999974, 0.3, 0.839999974]
 [[object]]
 id = "067714bf"
 parent = ""
+
+[[component]]
+object = "067714bf"
+name = "solid_maid"
 sm_texture = "home_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "LINO_BED"
@@ -209,6 +248,10 @@ scale = [0.800000012, 0.3, 0.800000012]
 [[object]]
 id = "f810a7b6"
 parent = ""
+
+[[component]]
+object = "f810a7b6"
+name = "solid_maid"
 sm_texture = "home_floor.mppctex"
 sm_kind = "decal"
 sm_uv = "LINO_BED"
@@ -230,6 +273,10 @@ scale = [0.800000012, 0.3, 0.800000012]
 [[object]]
 id = "b3d619a0"
 parent = ""
+
+[[component]]
+object = "b3d619a0"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "trigger"
 sm_trigger = "leave_home"
@@ -249,6 +296,10 @@ scale = [1.10000014, 0.3, 0.399999976]
 [[object]]
 id = "1882060b"
 parent = ""
+
+[[component]]
+object = "1882060b"
+name = "solid_maid"
 sm_texture = ""
 sm_kind = "player_start"
 

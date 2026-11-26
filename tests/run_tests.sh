@@ -46,6 +46,8 @@ g++ -std=c++23 -Wall -Wextra -Werror -g -O1 \
     "$DISC_DIR/src/sm_text.cpp" \
     "$DISC_DIR/src/sm_input.cpp"
 
-"$OUT/sm_tests"
+"$OUT/sm_tests" "$@"
 
-python3 "$TEST_DIR/check-budgets.py" --disc "$DISC_DIR"
+if (( $# == 0 )); then
+    python3 "$TEST_DIR/check-budgets.py" --disc "$DISC_DIR"
+fi

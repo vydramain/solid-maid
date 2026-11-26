@@ -145,7 +145,7 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
 
   for (std::size_t index = 0; index < scene.objects.size(); ++index) {
     const rv_scene_object &object = scene.objects[index];
-    const sm_entries &entries = object.extra;
+    const sm_entries *game_fields = nullptr;
 
     // Absent fields keep the defaults: position and rotation 0, scale 1. The numbers go
     // straight to float, not through Q20.12, so 0.1 stays 0.1f as before the port.
@@ -153,7 +153,13 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
     rv_pdklib::rv_vec3 rotation{0, 0, 0};
     rv_pdklib::rv_vec3 scale{1, 1, 1};
     for (const rv_pdkkit::rv_scene_component &component : scene.components) {
-      if (component.object != static_cast<int32_t>(index) || component.name != "transform") {
+      if (component.object != static_cast<int32_t>(index)) {
+        continue;
+      }
+      if (component.name == "solid_maid") {
+        game_fields = &component.fields;
+      }
+      if (component.name != "transform") {
         continue;
       }
       for (const rv_manifest_tree_entry &field : component.fields) {
@@ -171,6 +177,11 @@ int64_t sm_scene_file_parse(std::string_view text, const char *origin, int shift
             static_cast<float>(field.value.nums[2])};
       }
     }
+
+    if (game_fields == nullptr) {
+      return sm_scene_fail(origin, object.id, "has no solid_maid component");
+    }
+    const sm_entries &entries = *game_fields;
 
     int min_shifts = std::numeric_limits<int>::min();
     int max_shifts = std::numeric_limits<int>::max();
