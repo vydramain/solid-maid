@@ -2,7 +2,7 @@
 
 A first-person folk-horror shooter set in the post-Soviet 1990s, built as a
 `.mppcdisc` for the [3dmppc console](https://github.com/vydramain/3dmppc-polymer).
-The disc needs a console with PDK 2.5 or a later 2.x; its manifest and scene files are in the 2.x form.
+The disc targets PDK 2.5.
 
 This repository is the whole disc: its **design** in [`docs/`](docs/), its
 **burn manifest** [`disc.toml`](disc.toml), and its **buildable content** in
@@ -17,7 +17,7 @@ is burned and run.
 ```
 disc.toml   the disc manifest: sources, assets, stream music, touch pad, budgets
 src/        the game's C++ sources, burned per disc.toml
-scenes/     per-area placements (*.scene.toml, form 2.0): billboards, decals,
+scenes/     per-area placements (*.scene.toml, PDK 2.5): billboards, decals,
             lamps, triggers, interactables, spawns, player start
 assets/tex/ textures (PNG, baked to IDX4 by mppctexbaker)
 assets/snd/ sounds (WAV source; the burner bakes each to .pcm on the disc)
@@ -25,56 +25,91 @@ data/       levels, tuning tables, save schema, loop flags: empty stub
 scripts/    gameplay logic (planned: Lua): empty stub
 docs/       the design: start at docs/README.md
 tools/      build.sh, web_perf.mjs and the asset pipeline scripts
-tests/      run_tests.sh (unit tests), check-touch-pad.sh, check-budgets.py
+tests/      run_tests.sh (unit tests), scene packaging and other checks
 archive/    the Godot-era docs and assets, see below
 ```
 
 ## Working on this disc
 
-Build the console once, from the console repository:
+Build the console once from the console checkout.
 
 ```sh
 cmake -S . -B build-dev -G Ninja -DCMAKE_BUILD_TYPE=Release -D3DMPPC_DEVTOOLS=ON
 cmake --build build-dev
 ```
 
-The normal way to work on this disc is the editor: open this directory in
-`build-dev/pconsole/3dmppc-editor`, then Build and Run.
+From this project directory, set `MPPC_ROOT` to the console checkout and
+launch the editor using its build wrapper.
 
-For headless checks, use `tools/build.sh`:
+```sh
+export MPPC_ROOT=/path/to/3dmppc-polymer
+"$MPPC_ROOT/build-dev/pconsole/3dmppc-editor" "$PWD"
+```
+
+In **Scene**, right-click the displayed scene filename and choose **Open Scene**
+to edit `home`, `street` or `factory`. **Ctrl+Shift+S** saves pending changes,
+**Ctrl+B** builds and **F5** runs the latest successful editor build.
+
+Use `tools/build.sh` for headless checks.
 
 ```sh
 tools/build.sh smoke [FRAMES]   # burn, run headless, dump the last frame
 tools/build.sh play [FRAMES]    # burn, run the scripted playthrough (autopilot)
 ```
 
-Both scripts and the tests find the console checkout via `MPPC_ROOT`: reached
-through a console's `mppcdiscs/` shelf, they use the checkout above that shelf;
-otherwise they default to the sibling directory `../3dmppc-polymer`. Set
-`MPPC_ROOT` explicitly if neither applies.
+The build and test scripts read `MPPC_ROOT`. With no explicit setting, they
+use the console checkout above the project's `mppcdiscs/` shelf or look for
+a sibling directory named `3dmppc-polymer`.
 
-Each area's placements live in `scenes/<area>.scene.toml`, edited in the
-3dmppc editor's Scene workspace or by hand; the area's architecture and
-colliders stay in `src/sm_level_<area>.cpp`, edited as C++ (see
-[`docs/scenes.md`](docs/scenes.md) for the keys). A malformed scene file
-stops the game at load.
+`disc.toml` packages the three gameplay scenes `home`, `street` and `factory`.
+Their placements live in `scenes/<area>.scene.toml`. Each object has a
+`solid_maid` component for game data and a `transform` component for position,
+rotation and scale. The C++ builders in `src/sm_level_<area>.cpp` define the
+area architecture and colliders. A malformed scene file stops the game when
+its area loads. See [the scene authoring guide](docs/scenes.md) for the
+component fields.
 
-See the design docs for what goes where:
-
-- [`docs/overview.md`](docs/overview.md): the game
-- [`docs/art-and-audio.md`](docs/art-and-audio.md): asset budget and pipeline
-- [`docs/production.md`](docs/production.md): milestones
+- [Game overview](docs/overview.md)
+- [Asset budget and pipeline](docs/art-and-audio.md)
+- [Production milestones](docs/production.md)
 
 ## Burning and the web build
 
+Run these commands from this project directory with `MPPC_ROOT` set.
+
 ```sh
-mppcburner build <disc-directory> -o solid-maid.mppcdisc
-mppcburner build <disc-directory> -t web -o <out>
+mppc_tools="$MPPC_ROOT/build-dev/pconsole"
+"$mppc_tools/mppcinspector" "$PWD"
+"$mppc_tools/mppcburner" build "$PWD" -o solid-maid.mppcdisc --baker "$mppc_tools"
 ```
 
-The first writes a disc image for the native console. The second writes the
-console as a web page: open `<out>/index.html` on desktop or a phone. The web kit needs Emscripten; see the console's
-README.
+`mppcinspector` checks the project sources. `mppcburner` builds a disc image
+for the native console. To verify that the image includes exactly the three
+gameplay scenes with and without an editor draft, run
+`tests/check-scene-packaging.sh`.
+
+Run the freshly built native image headlessly with the autopilot for 9000
+frames. The subshell uses a fresh memory card and deletes it on exit.
+
+```sh
+(
+  set -e
+  run_dir=$(mktemp -d)
+  trap 'rm -rf -- "$run_dir"' EXIT
+  SOLIDMAID_AUTOPILOT=1 "$MPPC_ROOT/build-dev/pconsole/3dmppc" \
+    --mode=headless --fixed-step --frames 9000 \
+    --memcard "$run_dir/memcard.mppccard" solid-maid.mppcdisc
+)
+```
+
+For a web build, use the burner with the `web` target. The web kit requires
+Emscripten. See the console README for setup.
+
+```sh
+"$MPPC_ROOT/build-dev/pconsole/mppcburner" build "$PWD" -t web -o web-build
+```
+
+Open `web-build/index.html` on desktop or a phone.
 
 ## The phone gamepad
 
