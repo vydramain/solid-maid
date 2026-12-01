@@ -201,6 +201,28 @@ numbers honest.
 [`archive/godot/`](archive/godot/README.md) keeps the Godot-era docs and
 assets from before the move to the console, without the engine or its code.
 
+## Jam history
+
+**2025 · Godot 2D.** The earliest surviving commit, dated August 21 in Omsk,
+already loops from home through the street and factory and back home. That
+fits the *Loop* theme of GMTK Game Jam 2025 (July 30–August 3), which
+overlapped with Omsk's Игровое Варенье #4 (August 2–3). The commit came 18 days
+after the Omsk jam, so the connection is tentative.
+[First prototype's level transitions](https://github.com/vydramain/solid-maid/blob/36c4f99ec74b67bae7da52530bc152c4f8a7ea15/resources/levels/services/Next_Level.gd) ·
+[Omsk jam](https://leader-id.ru/events/561991) ·
+[GMTK 2025](https://itch.io/jam/gmtk-2025)
+
+**2026 · 3dmppc.** The July 26 design commit (July 25 UTC) describes a jam
+version built around *Count Down*. Alkoldun has five factory shifts left.
+Later that day in Omsk, the title was shortened to «АЛКОЛДУН» and the
+remaining-shifts counter was wired to the game's state. Both commits fall
+within the weekend of Omsk's Игровое Варенье #6 (July 25–26), which
+overlapped with GMTK Game Jam 2026 (July 22–26).
+[Jam design](https://github.com/vydramain/solid-maid/blob/c9945a646d3a86b31ae74d4658771f3b7defc324/docs/overview.md) ·
+[Title-screen commit](https://github.com/vydramain/solid-maid/commit/05694579f4646ab242fd3fd603445f11866ba3e3) ·
+[Omsk jam](https://leader-id.ru/events/607990) ·
+[GMTK 2026](https://itch.io/jam/gmtk-jam-2026)
+
 ## Repository lineage
 
 Reference machine: `/data/fst/Repositories/vydramain/solid-maid`; origin:
