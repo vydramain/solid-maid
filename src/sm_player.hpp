@@ -1,15 +1,15 @@
 // Solidmaid — the first-person body and the camera on top of it.
 //
-// docs/gameplay.md §4 makes the aiming feel a CORRECTNESS requirement rather
-// than polish, because a thumbstick is the only aiming device the design
-// allows:
+// Stick aiming (docs/gameplay.md §4) uses a response curve and aim assist:
 //
 //   * a look curve with a dead zone, a low-sensitivity zone near centre and a
 //     higher rate toward the edge — "a single linear sensitivity value will
 //     feel bad and no amount of tuning the number will fix it";
-//   * pitch clamped near ±85°, no inversion by default;
 //   * aim assist is MANDATORY — light gravity toward enemy centres inside a
 //     modest cone plus a slowdown as the crosshair crosses a target.
+//
+// The mouse applies relative displacement directly. Both inputs share the
+// pitch limit and move the view in the direction of the input.
 #pragma once
 
 #include "pdklib/rv_math/rv_math.hpp"
@@ -24,6 +24,8 @@ namespace solidmaid {
 struct sm_scene;
 class sm_enemies;
 
+constexpr float SM_MOUSE_SENSITIVITY = 0.002f; // radians per unit at 100%
+
 class sm_player {
 public:
   // Places the body and clears everything within-shift. Health is restored:
@@ -32,7 +34,8 @@ public:
   void reset(rv_pdklib::rv_vec3 position, float yaw);
 
   void update(const sm_input &input, const sm_scene &scene,
-              const sm_enemies &enemies, sm_feel &feel, float dt);
+              const sm_enemies &enemies, sm_feel &feel, float dt,
+              float mouse_sensitivity = SM_MOUSE_SENSITIVITY);
 
   // Applies damage subject to i-frames. Cloud chip damage sets
   // `bypass_iframes` so an area-denial effect is not neutralised by them.

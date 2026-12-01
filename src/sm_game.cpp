@@ -1,5 +1,6 @@
 #include "sm_game.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -26,6 +27,9 @@ namespace {
 using rv_pdklib::rv_vec3;
 
 constexpr float SM_PI = 3.14159265358979323846f;
+constexpr int SM_MOUSE_SENSITIVITY_MIN_PERCENT = 50;
+constexpr int SM_MOUSE_SENSITIVITY_MAX_PERCENT = 200;
+constexpr int SM_MOUSE_SENSITIVITY_STEP_PERCENT = 25;
 
 // The factory board's text, in world space. The panel geometry and these three
 // vectors both live in sm_level_factory.cpp — the lettering is placed by
@@ -850,7 +854,7 @@ void sm_game::update_assembly(const sm_input &input, float dt) {
     return; // the hall is inert; there is nothing to build
 
   const bool at_bench = prompt_ == SM_PROMPT_ASSEMBLE;
-  // A, held — NOT a hand. Both hands stay live at the bench so the player can
+  // Hold A or F to work. Both hands stay live at the bench so the player can
   // still swing at whatever walks up behind them mid-assembly, which is the
   // whole tension of the hall; sharing a button with the weapons meant letting
   // go to defend yourself and never being sure which of the two you had asked
@@ -958,8 +962,16 @@ void sm_game::update(const sm_input &input, float dt) {
   last_input_ = input;
 
   switch (mode_) {
-  case SM_MODE_TITLE:
-    // The left hand abandons a saved run and starts again from five.
+  case SM_MODE_TITLE: {
+    const int sensitivity_step =
+        static_cast<int>(input.sensitivity_up_pressed) -
+        static_cast<int>(input.sensitivity_down_pressed);
+    mouse_sensitivity_percent_ = std::clamp(
+        mouse_sensitivity_percent_ +
+            sensitivity_step * SM_MOUSE_SENSITIVITY_STEP_PERCENT,
+        SM_MOUSE_SENSITIVITY_MIN_PERCENT, SM_MOUSE_SENSITIVITY_MAX_PERCENT);
+
+    // Cancel abandons a saved run and starts again from five.
     // "Restartable at any time" (docs/gameplay.md §5) needs a way in,
     // and finishing the game was previously the only one.
     if (input.cancel_pressed && has_save_) {
@@ -980,6 +992,7 @@ void sm_game::update(const sm_input &input, float dt) {
       fade_ = 1.0f;
     }
     break;
+  }
 
   case SM_MODE_FADE_OUT:
     fade_ = clampf(mode_time_ / SM_FADE_TIME, 0.0f, 1.0f);
@@ -1004,7 +1017,7 @@ void sm_game::update(const sm_input &input, float dt) {
   case SM_MODE_ENDING:
     // The line resolves ON THE BOARD, so the world is held visible for a
     // beat before the curtain comes down — that beat is the ending. Once
-    // it is down, a hand button starts a fresh run: a player left on a
+    // it is down, confirm starts a fresh run: a player left on a
     // black screen with no input accepted has been softlocked by the
     // credits, which is not an ending.
     if (mode_time_ > SM_ENDING_HOLD + SM_ENDING_FADE && input.confirm_pressed) {
@@ -1023,7 +1036,9 @@ void sm_game::update(const sm_input &input, float dt) {
     const float step = dt * feel_.time_scale();
 
     handle_hands(input, step);
-    player_.update(input, scene_, enemies_, feel_, step);
+    const float mouse_sensitivity =
+        SM_MOUSE_SENSITIVITY * (mouse_sensitivity_percent_ / 100.0f);
+    player_.update(input, scene_, enemies_, feel_, step, mouse_sensitivity);
 
     // Footfall, paced by METRES WALKED rather than by seconds, so a player
     // scraping along a wall does not march on the spot.
@@ -1100,6 +1115,7 @@ void sm_game::build_hud(sm_hud_model &out) const {
       clampf(combat_.throw_cooldown() / SM_BRICK_COOLDOWN, 0.0f, 1.0f);
   out.charge = combat_.charge();
   out.prompt = prompt_;
+  out.keyboard_mouse = last_input_.device == RV_IINPUT_DEVICE_KEYBOARD_MOUSE;
   out.assembly_step = state_.assembly_step;
   out.assembly_interrupted = assembly_interrupt_flash_ > 0.0f;
   out.assembly_progress =
@@ -1116,9 +1132,12 @@ void sm_game::render() {
   const sm_view view = player_.view(feel_);
   gfx_->begin(view, scene_.clear_colour, scene_.far_plane);
 
+  const bool keyboard_mouse =
+      last_input_.device == RV_IINPUT_DEVICE_KEYBOARD_MOUSE;
   if (mode_ == SM_MODE_TITLE) {
     sm_ui_draw_title(*gfx_, *assets_, title_pulse_, has_save_,
-                     state_.board_digit());
+                     state_.board_digit(), keyboard_mouse,
+                     mouse_sensitivity_percent_);
     gfx_->end();
     return;
   }
@@ -1229,7 +1248,8 @@ void sm_game::render() {
   } else if (mode_ == SM_MODE_ENDING) {
     sm_ui_draw_ending(
         *gfx_, *assets_,
-        clampf((mode_time_ - SM_ENDING_HOLD) / SM_ENDING_FADE, 0.0f, 1.0f));
+        clampf((mode_time_ - SM_ENDING_HOLD) / SM_ENDING_FADE, 0.0f, 1.0f),
+        keyboard_mouse);
   } else if (fade_ > 0.0f) {
     sm_ui_draw_fade(*gfx_, fade_, rv_color{0, 0, 0});
   }

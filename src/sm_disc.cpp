@@ -79,6 +79,7 @@ int64_t rv_dmain::disc_initialize(rv_pdko *pdk) {
   gfx_.attach(cv, width, height, capacity);
   game_.initialize(pdk, assets_, gfx_, sound_);
 
+  rv_cio_set_keyboard_mouse(cio, 1);
   initialized_ = true;
   return RV_OK;
 }
@@ -87,8 +88,11 @@ void rv_dmain::frame_update(float dt) {
   if (!initialized_)
     return;
 
+  rv_cio *cio = rv_pdko_cio(pdk_);
+  const rv_iinput_device device = rv_cio_iport_device(cio, 0);
+  const rv_imouse mouse = rv_cio_imouse(cio);
   sm_input input{};
-  reader_.sample(rv_pdko_cio(pdk_), game_.injected_pad(), input);
+  reader_.sample(cio, game_.injected_pad(), input, device, mouse);
 
   game_.update(input, dt);
   if (game_.wants_release())
@@ -107,8 +111,10 @@ void rv_dmain::disc_shutdown() {
   // The facade is still valid here and this is the LAST moment it is: after
   // this returns the console may unload this code entirely, and a destructor
   // belonging to unmapped code cannot run.
-  if (initialized_)
+  if (initialized_) {
+    rv_cio_set_keyboard_mouse(rv_pdko_cio(pdk_), 0);
     game_.shutdown();
+  }
   sound_.unload();
   assets_.unload();
   initialized_ = false;

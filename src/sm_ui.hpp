@@ -39,6 +39,7 @@ struct sm_hud_model {
   float throw_cooldown = 0.0f; // 0..1 remaining
   float charge = 0.0f;         // 0..1 of a readied throw
   sm_prompt prompt = SM_PROMPT_NONE;
+  bool keyboard_mouse = false;
   float assembly_progress = -1.0f; // < 0 hides the bar
   int assembly_step = 0;
   bool assembly_interrupted = false;
@@ -62,13 +63,15 @@ void sm_ui_draw_knockout(sm_gfx &gfx, const sm_assets &assets, float amount);
 
 // ПЛАН ВЫПОЛНЕН, after the board resolves at zero. The line is drawn in the
 // board's own lettering; this is the screen that follows it.
-void sm_ui_draw_ending(sm_gfx &gfx, const sm_assets &assets, float amount);
+void sm_ui_draw_ending(sm_gfx &gfx, const sm_assets &assets, float amount,
+                       bool keyboard_mouse);
 
 // The title card the disc opens on. `shifts_left` is the countdown as the
 // player would resume it — sm_countdown::board_digit(), so it is clamped at
 // zero and never disagrees with the factory board.
 void sm_ui_draw_title(sm_gfx &gfx, const sm_assets &assets, float pulse,
-                      bool has_save, int shifts_left);
+                      bool has_save, int shifts_left, bool keyboard_mouse,
+                      int mouse_sensitivity_percent);
 
 // Development only, behind the VIEW button: frame budget, active enemies, tier,
 // phase, and the count of textures that failed to load.

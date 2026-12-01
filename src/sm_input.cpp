@@ -30,30 +30,9 @@ void deadzone(float x, float y, float threshold, float &out_x, float &out_y) {
 
 } // namespace
 
-bool sm_hand_right_active(const rv_istate &state,
-                          bool allow_face_button) {
-  // Kept in the signature so the keyboard fallback can come back without
-  // touching every caller; the body currently answers on the triggers alone.
-  (void)allow_face_button;
-  if (state.right_trigger >= SM_TRIGGER_THRESHOLD)
-    return true;
-  if (state.buttons & RV_ISOURCE_RIGHT_TRIGGER_SOFT_PULL)
-    return true;
-  return false;
-}
-
-bool sm_hand_left_active(const rv_istate &state,
-                         bool allow_face_button) {
-  (void)allow_face_button;
-  if (state.left_trigger >= SM_TRIGGER_THRESHOLD)
-    return true;
-  if (state.buttons & RV_ISOURCE_LEFT_TRIGGER_SOFT_PULL)
-    return true;
-  return false;
-}
-
-void sm_input_reader::sample(rv_cio *cio,
-                             const rv_istate *injected, sm_input &out) {
+void sm_input_reader::sample(rv_cio *cio, const rv_istate *injected,
+                             sm_input &out, rv_iinput_device device,
+                             rv_imouse mouse) {
   rv_istate state{};
   if (injected) {
     state = *injected;
@@ -61,25 +40,24 @@ void sm_input_reader::sample(rv_cio *cio,
     state = rv_cio_iport_state(cio, 0);
   }
 
-  // Ask the port what it can do rather than guessing. A pad advertises its
-  // trigger axes; the keyboard overlay advertises none, and only then do the
-  // face buttons stand in for them.
-  bool allow_face_button = true;
-  if (cio) {
-    const uint64_t abilities = rv_cio_iport_abilities(cio, 0);
-    const uint64_t triggers = RV_ISOURCE_LEFT_TRIGGER_SOFT_PULL |
-                              RV_ISOURCE_RIGHT_TRIGGER_SOFT_PULL;
-    allow_face_button = (abilities & triggers) == 0;
-  }
-
   out = sm_input{};
+  out.device = injected ? RV_IINPUT_DEVICE_GAMEPAD : device;
+  const bool keyboard_mouse = out.device == RV_IINPUT_DEVICE_KEYBOARD_MOUSE;
   deadzone(state.left_stick.x, state.left_stick.y, SM_MOVE_DEADZONE, out.move_x,
            out.move_y);
-  deadzone(state.right_stick.x, state.right_stick.y, SM_LOOK_DEADZONE,
-           out.look_x, out.look_y);
+  if (keyboard_mouse) {
+    out.mouse = mouse;
+  } else {
+    deadzone(state.right_stick.x, state.right_stick.y, SM_LOOK_DEADZONE,
+             out.look_x, out.look_y);
+  }
 
-  const bool hand_right = sm_hand_right_active(state, allow_face_button);
-  const bool hand_left = sm_hand_left_active(state, allow_face_button);
+  const bool hand_right =
+      state.right_trigger >= SM_TRIGGER_THRESHOLD ||
+      (state.buttons & RV_ISOURCE_RIGHT_TRIGGER_SOFT_PULL) != 0;
+  const bool hand_left =
+      state.left_trigger >= SM_TRIGGER_THRESHOLD ||
+      (state.buttons & RV_ISOURCE_LEFT_TRIGGER_SOFT_PULL) != 0;
 
   out.hand_right = hand_right;
   out.hand_left = hand_left;
@@ -93,6 +71,14 @@ void sm_input_reader::sample(rv_cio *cio,
   out.confirm_held =
       (state.buttons & RV_ISOURCE_FRONT_BTTN_SOUTH) != 0;
   out.cancel_pressed = (rising & RV_ISOURCE_FRONT_BTTN_EAST) != 0;
+  if (keyboard_mouse) {
+    const uint64_t keyboard_rising =
+        previous_keyboard_mouse_ ? rising : state.buttons;
+    out.sensitivity_down_pressed =
+        (keyboard_rising & RV_ISOURCE_FRONT_BTTN_WEST) != 0;
+    out.sensitivity_up_pressed =
+        (keyboard_rising & RV_ISOURCE_FRONT_BTTN_NORTH) != 0;
+  }
   out.menu_pressed = (rising & RV_ISOURCE_MENU_BTTN_MENU) != 0;
   out.menu_held = (state.buttons & RV_ISOURCE_MENU_BTTN_MENU) != 0;
   out.view_pressed = (rising & RV_ISOURCE_MENU_BTTN_VIEW) != 0;
@@ -105,6 +91,7 @@ void sm_input_reader::sample(rv_cio *cio,
   out.raw_right_trigger = state.right_trigger;
 
   previous_buttons_ = state.buttons;
+  previous_keyboard_mouse_ = keyboard_mouse;
   previous_hand_right_ = hand_right;
   previous_hand_left_ = hand_left;
 }
