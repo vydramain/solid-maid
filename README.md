@@ -2,7 +2,8 @@
 
 A first-person folk-horror shooter set in the post-Soviet 1990s, built as a
 `.mppcdisc` for the [3dmppc console](https://github.com/vydramain/3dmppc-polymer).
-The disc targets PDK 2.5.
+The disc targets PDK 2.6 (console commit
+`3df70b487eae3e2b39189df542e29c100cd919eb`).
 
 This repository is the whole disc: its **design** in [`docs/`](docs/), its
 **burn manifest** [`disc.toml`](disc.toml), and its **buildable content** in
@@ -17,7 +18,7 @@ is burned and run.
 ```
 disc.toml   the disc manifest: sources, assets, stream music, touch pad, budgets
 src/        the game's C++ sources, burned per disc.toml
-scenes/     per-area placements (*.scene.toml, PDK 2.5): billboards, decals,
+scenes/     per-area placements (*.scene.toml): billboards, decals,
             lamps, triggers, interactables, spawns, player start
 assets/tex/ textures (PNG, baked to IDX4 by mppctexbaker)
 assets/snd/ sounds (WAV source; the burner bakes each to .pcm on the disc)
@@ -121,14 +122,35 @@ On a phone the web page draws an on-screen gamepad, set by `[touch_pad]` in
 | --- | --- |
 | Left stick | move |
 | Right stick | look |
-| LT / RT | the left / right hand (swing, throw, pick up, work) |
-| A | confirm (title, ending) |
+| LT / RT | the left / right hand (swing, throw, pick up) |
+| A | confirm (title, ending); hold to assemble |
 | B | cancel (on the title it abandons a saved run) |
 | Menu | hold to restart the whole game |
 | View | toggles the debug overlay |
 
 There is no pause. `tests/check-touch-pad.sh` checks that the manifest keeps
 exactly these groups.
+
+## Desktop controls
+
+On desktop, click the game canvas with the mouse to lock the cursor. Press
+**Escape** to release it. Keyboard and mouse controls are:
+
+| Control | Does |
+| --- | --- |
+| WASD | move |
+| Mouse | look |
+| Left mouse button | right hand (pick up, throw, swing) |
+| Right mouse button | left hand |
+| F | confirm; hold to assemble |
+| E | cancel; on the title, abandon a saved run and start a fresh one |
+| R / T | decrease / increase mouse sensitivity by 25 percentage points |
+| P (hold) | restart the whole game |
+| `[` | toggle the debug overlay |
+
+Mouse sensitivity starts at 100%, ranges from 50% to 200%, and changes in
+25-percentage-point steps on the title screen. It is session-local. The phone
+gamepad mapping above remains available in the web build.
 
 ## Sound
 
@@ -178,6 +200,20 @@ numbers honest.
 
 [`archive/godot/`](archive/godot/README.md) keeps the Godot-era docs and
 assets from before the move to the console, without the engine or its code.
+
+## Repository lineage
+
+Reference machine: `/data/fst/Repositories/vydramain/solid-maid`; origin:
+`git@github.com:vydramain/Solidmaid.git`.
+
+Before this update, local `master` was at `2a791a8`. The
+feature branch `3dmppc-polymer-mppcdisc` is at `90de08e`; GitHub `master`
+was at baseline commit `8755143` before this update. Local `master` was
+fast-forwarded from the feature history, followed
+by Godot-asset archive commit `5b15ec4` and the current game-control commit
+`3db2544`. The preserved Godot
+histories remain on `archive/godot-2d` (`54c1ec1`) and `archive/godot-3d`
+(`8755143`).
 
 ## Working on this alongside the console
 

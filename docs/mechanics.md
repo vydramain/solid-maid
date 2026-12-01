@@ -2,23 +2,28 @@
 
 First-person, tactile, and readable. Two weapons, a short assembly ritual,
 enemies with strong telegraphs, and **one countdown that drives everything
-else**. Tuned for the console: gamepad input, a software rasterizer, and a
-stable frame.
+else**. Tuned for the console's software rasterizer and a stable frame.
 
-## Controls (gamepad — console re-target)
+## Controls
 
-**Gamepad only.** No keyboard, no mouse, no fallback — the console's mouse-look
-channel exists and is deliberately unused. Five inputs total; full scheme and
-feel requirements in [`gameplay.md`](gameplay.md#4-controls).
+Gamepad and keyboard/mouse are supported. Full bindings and desktop cursor
+behavior are in [`gameplay.md`](gameplay.md#4-controls).
 
-- **Left stick:** move.
-- **Right stick:** look/aim, with a dead zone, a fine-aim zone near centre, a
-  pitch clamp, and **mandatory light aim assist** toward targets. Stick aiming is
-  the only aiming there is, so this is a correctness requirement, not polish.
-- **Two hand buttons only** — right trigger / LMB and left trigger / RMB. There
-  is no separate interact, attack, or throw binding: the hand button expresses
-  intent, and what is in the hand plus what is in front of the player decides the
-  outcome (pick up / throw / swing / hold-to-assemble / nothing).
+- **Gamepad:** left stick moves; right stick looks; right and left triggers
+  control the right and left hands for pickup and combat. A confirms on the title
+  and ending and is held to assemble; B cancels from the title; hold Menu to
+  restart; View toggles debug.
+- **Desktop:** WASD moves and the mouse looks. Left and right mouse buttons
+  control the right and left hands for pickup and combat. F confirms on the title
+  and ending and is held to assemble; E cancels from the title; R/T adjust mouse
+  sensitivity on the title screen; hold P to restart; `[` toggles debug.
+- **Two hand buttons:** there is no separate interact, attack or throw binding.
+  The hand button expresses intent, and what is in the hand plus what is in
+  front of the player decides the outcome (pick up / throw / swing / nothing).
+  Confirm is a separate control and is held to assemble.
+- **Gamepad look:** uses a dead zone, fine-aim zone near centre, pitch clamp and
+  light aim assist toward targets. Desktop mouse look has adjustable sensitivity
+  and does not use gamepad aim assist.
 - **Optional:** sprint / crouch if they earn their place — the slice works
   without them.
 - Light head-bob and a subtle low-HP vignette (via palette/dither, not shaders).

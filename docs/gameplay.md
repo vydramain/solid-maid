@@ -59,7 +59,7 @@ the "same route, worse each time" structure of short narrative horror.
 The game runs on the 3dmppc console: a **software rasterizer** with a fixed
 virtual budget. Its limitations are not obstacles to hide — they are the visual
 identity, and the design leans into every one of them. Authoritative numbers are
-in [the console's `specs.md`](https://github.com/vydramain/3dmppc-polymer/blob/master/docs/platform/specs.md).
+in [the console's manifest budget defaults](https://github.com/vydramain/3dmppc-polymer/blob/master/pdk/lib/include/pdklib/rv_manifest/rv_manifest.hpp).
 
 ### Frame and colour
 
@@ -138,31 +138,47 @@ and every tier is validated by playing it.
 
 ## 4. Controls
 
-**Gamepad only.** The console exposes two input ports with a full controller
-surface (sticks, triggers, bumpers, trackpads, rear buttons) and also a relative
-mouse-look channel (`rv_imouse`) — **the mouse channel is deliberately not used.**
-There is no keyboard or mouse support, no fallback scheme, and no rebinding to
-one. The game is designed, tuned, and playtested on a pad; a player without one
-is not a target.
+The game supports gamepad, keyboard and mouse. The desktop controls use WASD and
+relative mouse look; click the game canvas to lock the cursor and press Escape
+to release it. The gamepad remains supported on desktop and through the phone's
+on-screen pad.
 
-This is a design decision, not a limitation, and it has teeth: everything below
-about aim assist, throw forgiveness, and look tuning exists *because* the only
-aiming device is a thumbstick.
-
-### Scheme
+### Gamepad and phone touch pad
 
 | Action | Binding |
 | --- | --- |
 | Move | Left stick |
 | Look | Right stick |
-| Right hand — primary | Right trigger |
-| Left hand — offhand | Left trigger |
-| Restart the game | Menu button, held |
+| Right hand — primary | Right trigger (pick up, throw, swing) |
+| Left hand — offhand | Left trigger (pick up, throw, swing) |
+| Confirm (title, ending); hold to assemble | A |
+| Abandon saved run (title only) | B |
+| Restart the whole game | Menu button, held |
 | Debug overlay | View button |
-| Confirm / cancel (title, ending) | A / B |
+
+The phone pad shows the sticks, triggers, face buttons and menu controls. It
+hides bumpers, D-pad, trackpads, rear buttons and gyro. There is no pause.
+
+### Desktop keyboard and mouse
+
+| Action | Binding |
+| --- | --- |
+| Move | WASD |
+| Look | Mouse |
+| Right hand — primary | Left mouse button (pick up, throw, swing) |
+| Left hand — offhand | Right mouse button (pick up, throw, swing) |
+| Confirm (title, ending); hold to assemble | F |
+| Abandon saved run (title only) | E |
+| Decrease / increase mouse sensitivity | R / T |
+| Restart the whole game | Hold P |
+| Debug overlay | `[` |
+
+On the title screen, R and T change mouse sensitivity by 25 percentage points.
+It starts at 100%, is clamped from 50% to 200%, and lasts for the current
+session only. On the title, E abandons a saved run and starts a fresh one.
 
 There is no pause. Move, look and the two hands are the game's inputs; the
-rest is menu and debug.
+remaining controls confirm, restart or show debug information.
 
 ### Hand intent, not a verb list
 
@@ -174,36 +190,31 @@ is in that hand and what is in front of the player:
 - Empty hand + a brick on the ground → pick it up.
 - Brick in hand + press → throw it on an arc.
 - Pipe in hand + press → swing.
-- Empty hand + the assembly bench → hold to work.
+- At the assembly bench → hold confirm (A/F) to work.
 - Empty hand + nothing → nothing happens, and that is a valid outcome, not an
   error.
 
-This keeps the control surface tiny — two buttons and two sticks — which is
-exactly right for a game a player should finish in ten minutes without reading
-anything.
+Hand controls handle pickup and combat actions; confirm handles assembly.
 
-### Feel requirements — all of them are stick-aiming requirements
+### Feel requirements
 
-- **Look curve:** a dead zone that kills stick drift, a low-sensitivity zone for
-  fine aim near centre, and a higher rate toward the edge. A single linear
-  sensitivity value will feel bad and no amount of tuning the number will fix it.
+- **Gamepad look curve:** a dead zone that kills stick drift, a low-sensitivity
+  zone for fine aim near centre, and a higher rate toward the edge. Desktop
+  mouse look uses its own adjustable sensitivity.
 - **Pitch clamped** around ±85°. No look inversion by default, with a toggle.
-- **Aim assist is mandatory, not optional.** Light gravity toward enemy centres
-  inside a modest cone, plus a slight slowdown as the crosshair crosses a target.
-  Without it, throwing a brick at a moving Kipuchka on a thumbstick is not fun,
-  and at `ОСТАЛОСЬ: 1` it is not even fair.
+- **Aim assist is for gamepad look.** Light gravity toward enemy centres inside
+  a modest cone, plus a slight slowdown as the crosshair crosses a target. It
+  does not alter desktop mouse look.
 - **Throw:** hold to ready, release to throw. The arc must be visibly
-  parabolic — the player aims by learning the arc, not by a reticle. Be generous
-  with the brick's hit radius; the pad cannot be as precise as a mouse and the
-  design should not pretend otherwise.
-- **Enemy telegraphs get more windup room than a mouse game would need** — the
-  ≥300 ms floor in [`mechanics.md`](mechanics.md) assumes the player has to swing
-  a stick to respond, not flick a wrist.
+  parabolic — the player aims by learning the arc, not by a reticle. Keep the
+  brick's hit radius generous for gamepad play.
+- **Enemy telegraphs** keep the ≥300 ms floor in
+  [`mechanics.md`](mechanics.md), giving players time to respond on either
+  control scheme.
 - **Impact:** hitstop of 0.06–0.1 s plus camera micro-shake plus a loud sample,
   all landing on the same frame. Weight is the whole point of improvised weapons.
-- **Haptics** are available (`ohaptic`) and worth one pass: impact, taking a hit,
-  and the board's clack. Cheap, and the pad is the only thing the player is
-  holding.
+- **Haptics** are available (`ohaptic`) for gamepad impact, taking a hit, and
+  the board's clack.
 - **No context-sensitive prompts stacking.** One prompt at a time, one action per
   hand.
 

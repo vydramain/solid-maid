@@ -7,7 +7,7 @@ beats sprawling and unfinished.
 > The original fine-grained task list targeted Godot scenes/scripts. It was **not
 > carried forward verbatim** — the game now runs on the mppc console runtime, so
 > tasks are re-framed engine-agnostically below. Adjust as the console's
-> disc API firms up in [the console's platform docs](https://github.com/vydramain/3dmppc-polymer/tree/master/docs/platform).
+> disc API firms up in [the PDK documentation](https://github.com/vydramain/3dmppc-polymer/blob/master/pdk/README.md).
 
 ## Cadence & sizing
 
@@ -157,7 +157,7 @@ Legend: `[S]` ≤1 session, `[M]` ≤2 sessions (split if bigger).
 | Repetition reads as filler, not as structure | Shift is 1.5–2 min; something is visibly missing every single time; five is short enough to stay taut. |
 | Scope creep back toward the boss | Boss is explicitly post-jam; the factory arena is sized so a boss would not fit. |
 | Performance dips (software raster) | Simple paletted materials, capped spawns, shared atlases, low poly counts. |
-| Gamepad aiming feels bad — and there is no mouse to fall back on | Build the look curve (dead zone / fine zone / edge rate) and aim assist in M1, not in polish. Playtest on a pad from the first playable build; never evaluate feel with a debug camera. |
+| Gamepad aiming feels bad — mouse look is available as another control scheme | Build the look curve (dead zone / fine zone / edge rate) and aim assist in M1, not in polish. Playtest on a pad from the first playable build; never evaluate feel with a debug camera. |
 | Content drain | Two street chunks reused five times by design; all variation is lighting and placement. |
 | Motion comfort | Keep head-bob/FOV subtle; expose a comfort toggle. |
 

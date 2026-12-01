@@ -2,9 +2,9 @@
 
 `scenes/home.scene.toml`, `scenes/street.scene.toml` and
 `scenes/factory.scene.toml` contain the gameplay placements for their areas.
-They use the PDK 2.5 scene format. The project manifest (`disc.toml`) lists
-these three scene files individually and leaves local drafts such as
-`scenes/main.scene.toml` outside the disc.
+They use the component-based scene format supported by the PDK 2.6 kit.
+The project manifest (`disc.toml`) lists these three scene files individually
+and leaves local drafts such as `scenes/main.scene.toml` outside the disc.
 
 ## File structure
 

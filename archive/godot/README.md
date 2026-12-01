@@ -13,6 +13,18 @@ and all Godot code are deliberately not here: no project files, no `.gd`,
 - `assets/`: textures, sketches, models (the GLBs are Git LFS pointers), music,
   fonts and references.
 
+Asset history is indexed by [`assets/index.csv`](assets/index.csv). The index
+maps 134 source-path/blob versions to 127 unique file contents. Repeated
+historical versions reuse the same archived path; additional historical
+contents are stored under `assets/history/sha256/`. Five LFS objects are
+verified. The index retains each source path, source commit, Git
+blob ID and content hash so a file can be traced to its historical version.
+`.import` metadata and engine code remain in the Godot branch history; they
+are not part of this asset snapshot.
+
+To recover a version, filter `source_path`, choose `source_commit`, then open
+`archive_path` relative to the repository root.
+
 ## Legacy and reboot
 
 - The legacy top-down 2D prototype is described by
@@ -27,9 +39,14 @@ console.
 
 ## The full project
 
-The whole Godot project, with its history, is at the tag `archive/godot-master`:
+The Godot source histories are kept on two local branches. The 2D branch is
+`archive/godot-2d` at `54c1ec1` (70 commits); the first-person Godot 3D branch
+is `archive/godot-3d` at `8755143` (100 commits). Switch to the relevant branch
+to inspect its original project, engine files and import metadata:
 
 ```sh
-git checkout archive/godot-master
+git switch archive/godot-2d
+# or
+git switch archive/godot-3d
 git lfs pull
 ```

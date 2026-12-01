@@ -20,7 +20,7 @@ There is no HUD counter and no second countdown anywhere.
 It is also the project by which we **prove the console**: the first real
 disc. The console and the game now live in **separate repositories** — so keep
 this design free of console *implementation* detail (that belongs in
-[the console's platform docs](https://github.com/vydramain/3dmppc-polymer/tree/master/docs/platform)).
+[the console's documentation](https://github.com/vydramain/3dmppc-polymer#readme)).
 
 This directory holds only the **design**. The buildable content of the game
 (assets, gameplay code, data) lives alongside it in the disc — see
@@ -62,22 +62,30 @@ chunks, authored surreal events. See
 **Rejected outright:** limited bricks, spendable shifts, skippable ritual steps,
 any second numeric system, procedural world corruption.
 
-## Console fit (hard constraints)
+## Console compatibility
 
-The hardware limits from
-[the console's `specs.md`](https://github.com/vydramain/3dmppc-polymer/blob/master/docs/platform/specs.md). Every
-design decision in this game must fit within them. If an idea can't fit (say,
-512×512 textures), that's a proposal to change the *console spec* — take it to
-[the console's platform docs](https://github.com/vydramain/3dmppc-polymer/tree/master/docs/platform), don't bend the game docs
-around it:
+The disc targets PDK 2.6, as implemented by console commit
+`3df70b487eae3e2b39189df542e29c100cd919eb`.
+The console's current platform contract is documented in its
+[PDK documentation](https://github.com/vydramain/3dmppc-polymer/blob/master/pdk/README.md).
+The game supports gamepad and keyboard/mouse input; the desktop bindings are
+listed in [`gameplay.md`](gameplay.md#4-controls). The on-screen phone pad
+continues to expose sticks, triggers, face buttons and menu controls.
 
-- **Display:** 320×240 (or 256×224), 16-bit color + dithering.
-- **Textures:** 4-bit / 8-bit paletted, no filtering (nearest).
-- **Memory:** 2 MB RAM, 1 MB VRAM.
-- **Input:** 2 ports, full controller surface. **The game is gamepad-only** — the
-  console's mouse-look channel exists and is deliberately unused.
-- **Audio:** 24 voices; **512 KB sound RAM**; raw PCM S16LE mono 44 100 Hz
-  (ADPCM deferred) — that is **under 6 seconds of resident audio**, which is the
-  hardest constraint in the project. See
+The disc is built around these compatibility requirements, declared in
+[`disc.toml`](../disc.toml) and checked at startup in `src/sm_disc.cpp`:
+
+- **Display:** the game renders for 320×240 and rejects a display below
+  256×200.
+- **Textures and video memory:** IDX4 textures up to 256×256; the disc requests
+  384 KiB of video memory.
+- **Frame capacity:** the disc requests 2048 primitives; startup requires at
+  least 1024.
+- **Input:** at least one input port. Gamepad and desktop keyboard/mouse are
+  supported; the web build also retains its on-screen phone gamepad.
+- **Audio:** the disc requests 1 MiB of sound memory for its resident bank;
+  music is streamed. See
   [`art-and-audio.md`](art-and-audio.md#audio--read-this-before-writing-a-single-note).
-- **Save:** memory card, 16 slots × 8 KB — the four countdown state fields fit in one.
+
+The console defines its default budgets in
+[`rv_manifest.hpp`](https://github.com/vydramain/3dmppc-polymer/blob/master/pdk/lib/include/pdklib/rv_manifest/rv_manifest.hpp).
