@@ -31,8 +31,7 @@ void deadzone(float x, float y, float threshold, float &out_x, float &out_y) {
 } // namespace
 
 void sm_input_reader::sample(rv_cio *cio, const rv_istate *injected,
-                             sm_input &out, rv_iinput_device device,
-                             rv_imouse mouse) {
+                             sm_input &out) {
   rv_istate state{};
   if (injected) {
     state = *injected;
@@ -41,16 +40,10 @@ void sm_input_reader::sample(rv_cio *cio, const rv_istate *injected,
   }
 
   out = sm_input{};
-  out.device = injected ? RV_IINPUT_DEVICE_GAMEPAD : device;
-  const bool keyboard_mouse = out.device == RV_IINPUT_DEVICE_KEYBOARD_MOUSE;
   deadzone(state.left_stick.x, state.left_stick.y, SM_MOVE_DEADZONE, out.move_x,
            out.move_y);
-  if (keyboard_mouse) {
-    out.mouse = mouse;
-  } else {
-    deadzone(state.right_stick.x, state.right_stick.y, SM_LOOK_DEADZONE,
-             out.look_x, out.look_y);
-  }
+  deadzone(state.right_stick.x, state.right_stick.y, SM_LOOK_DEADZONE,
+           out.look_x, out.look_y);
 
   const bool hand_right =
       state.right_trigger >= SM_TRIGGER_THRESHOLD ||
@@ -71,14 +64,6 @@ void sm_input_reader::sample(rv_cio *cio, const rv_istate *injected,
   out.confirm_held =
       (state.buttons & RV_ISOURCE_FRONT_BTTN_SOUTH) != 0;
   out.cancel_pressed = (rising & RV_ISOURCE_FRONT_BTTN_EAST) != 0;
-  if (keyboard_mouse) {
-    const uint64_t keyboard_rising =
-        previous_keyboard_mouse_ ? rising : state.buttons;
-    out.sensitivity_down_pressed =
-        (keyboard_rising & RV_ISOURCE_FRONT_BTTN_WEST) != 0;
-    out.sensitivity_up_pressed =
-        (keyboard_rising & RV_ISOURCE_FRONT_BTTN_NORTH) != 0;
-  }
   out.menu_pressed = (rising & RV_ISOURCE_MENU_BTTN_MENU) != 0;
   out.menu_held = (state.buttons & RV_ISOURCE_MENU_BTTN_MENU) != 0;
   out.view_pressed = (rising & RV_ISOURCE_MENU_BTTN_VIEW) != 0;
@@ -91,7 +76,6 @@ void sm_input_reader::sample(rv_cio *cio, const rv_istate *injected,
   out.raw_right_trigger = state.right_trigger;
 
   previous_buttons_ = state.buttons;
-  previous_keyboard_mouse_ = keyboard_mouse;
   previous_hand_right_ = hand_right;
   previous_hand_left_ = hand_left;
 }

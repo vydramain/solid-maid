@@ -134,7 +134,6 @@ private:
   float fade_ = 1.0f;
   float mode_time_ = 0.0f;
   float title_pulse_ = 0.0f;
-  int mouse_sensitivity_percent_ = 100;
 
   // Assembly, while the player is holding the bench.
   float assembly_hold_ = 0.0f;

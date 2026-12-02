@@ -58,8 +58,7 @@ rv_vec3 sm_player::eye() const {
 rv_vec3 sm_player::forward() const { return sm_forward(yaw_, pitch_); }
 
 void sm_player::update(const sm_input &input, const sm_scene &scene,
-                       const sm_enemies &enemies, sm_feel &feel, float dt,
-                       float mouse_sensitivity) {
+                       const sm_enemies &enemies, sm_feel &feel, float dt) {
   // The body never fires `feel` itself — an impact is something that happens TO
   // the player (damage(), below) or something a weapon lands (sm_combat). A
   // footstep is not an impact, and shaking the camera on one would be noise.
@@ -69,7 +68,6 @@ void sm_player::update(const sm_input &input, const sm_scene &scene,
     return;
 
   const bool down = dead();
-  const bool mouse_look = input.device == RV_IINPUT_DEVICE_KEYBOARD_MOUSE;
 
   // ── aim assist, part one: find the target and decide how much help ─────────
   //
@@ -81,9 +79,9 @@ void sm_player::update(const sm_input &input, const sm_scene &scene,
   const float assist_cone = SM_AIM_ASSIST_CONE_DEGREES * SM_DEG_TO_RAD;
   float assist_t = 1.0f; // 0 = dead on the target, 1 = out at the cone's edge
 
-  if (!down && !mouse_look &&
+  if (!down &&
       enemies.nearest_target(eye(), forward(), SM_AIM_ASSIST_RANGE,
-                              SM_AIM_ASSIST_CONE_DEGREES, target)) {
+                             SM_AIM_ASSIST_CONE_DEGREES, target)) {
     // A target through a wall is not a target. Without this the camera pulls
     // toward things the player cannot see or hit, which reads as a bug rather
     // than as help.
@@ -123,10 +121,7 @@ void sm_player::update(const sm_input &input, const sm_scene &scene,
   // is complaining about. Multiplying keeps it continuous at the dead-zone
   // edge, gives a genuinely fine zone near centre, and still reaches precisely
   // SM_LOOK_RATE_EDGE at full deflection.
-  if (!down && mouse_look) {
-    yaw_ += std::fmod(input.mouse.diff_x * mouse_sensitivity, SM_TWO_PI);
-    pitch_ -= input.mouse.diff_y * mouse_sensitivity;
-  } else if (!down) {
+  if (!down) {
     float look_x = input.look_x;
     float look_y = input.look_y;
     float deflection = std::sqrt(look_x * look_x + look_y * look_y);

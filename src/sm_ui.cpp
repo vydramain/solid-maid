@@ -59,6 +59,7 @@ constexpr rv_color SM_COL_STEP_RUN{198, 200, 168};
 constexpr rv_color SM_COL_WARN{196, 76, 44};
 constexpr rv_color SM_COL_HURT{146, 28, 22};
 constexpr rv_color SM_COL_TITLE_BG{12, 12, 12};
+constexpr std::string_view SM_CONFIRM_HINT = "НАЖМИТЕ A";
 
 // The one piece of state this file keeps. The interrupted-assembly flash needs
 // a clock and sm_hud_model carries none; the HUD is drawn exactly once per
@@ -179,12 +180,12 @@ sm_uvrect prompt_icon(sm_prompt prompt, bool &out_has_icon) {
   return SM_UV_ICON_BRICK;
 }
 
-std::string_view prompt_text(sm_prompt prompt, bool keyboard_mouse) {
+std::string_view prompt_text(sm_prompt prompt) {
   switch (prompt) {
   case SM_PROMPT_TELEVISION:
     return "ТВ";
   case SM_PROMPT_ASSEMBLE:
-    return keyboard_mouse ? "СБОРКА - F" : "СБОРКА - A";
+    return "СБОРКА - A";
   case SM_PROMPT_TAKE_BRICK:
   case SM_PROMPT_TAKE_PIPE:
   case SM_PROMPT_NONE:
@@ -192,10 +193,6 @@ std::string_view prompt_text(sm_prompt prompt, bool keyboard_mouse) {
     break;
   }
   return std::string_view{};
-}
-
-std::string_view confirm_hint(bool keyboard_mouse) {
-  return keyboard_mouse ? "НАЖМИТЕ F" : "НАЖМИТЕ A";
 }
 
 // ── the dither curtain
@@ -415,8 +412,7 @@ void sm_ui_draw_hud(sm_gfx &gfx, const sm_assets &assets,
       gfx.sprite_tex(fx + (frame_w - 16) / 2, fy + 4, 16, 16, hud, icon,
                      SM_COL_BLACK, SM_DEPTH_HUD_TEXT);
     } else {
-      sm_text_draw_centred(gfx, assets, w / 2, fy + 8,
-                           prompt_text(model.prompt, model.keyboard_mouse),
+      sm_text_draw_centred(gfx, assets, w / 2, fy + 8, prompt_text(model.prompt),
                            SM_COL_PLATE, 1, SM_DEPTH_HUD_TEXT);
     }
   }
@@ -530,8 +526,7 @@ void sm_ui_draw_knockout(sm_gfx &gfx, const sm_assets &assets, float amount) {
   sm_ui_draw_fade(gfx, a * a, SM_COL_BLACK);
 }
 
-void sm_ui_draw_ending(sm_gfx &gfx, const sm_assets &assets, float amount,
-                       bool keyboard_mouse) {
+void sm_ui_draw_ending(sm_gfx &gfx, const sm_assets &assets, float amount) {
   // БАНКРОТ has already resolved on the board, in the board's own lettering,
   // painted on a wall in the factory. This is what follows it, and it arrives
   // only once the curtain is fully down.
@@ -547,13 +542,12 @@ void sm_ui_draw_ending(sm_gfx &gfx, const sm_assets &assets, float amount,
                        SM_DEPTH_OVER_FADE);
   sm_text_draw_centred(gfx, assets, w / 2, 130, "И ТВОЙ ЗАВОД ТОЖЕ",
                        SM_COL_BLACK, 1, SM_DEPTH_OVER_FADE);
-  sm_text_draw_centred(gfx, assets, w / 2, 168, confirm_hint(keyboard_mouse),
+  sm_text_draw_centred(gfx, assets, w / 2, 168, SM_CONFIRM_HINT,
                        SM_COL_BLACK, 1, SM_DEPTH_OVER_FADE);
 }
 
 void sm_ui_draw_title(sm_gfx &gfx, const sm_assets &assets, float pulse,
-                      bool has_save, int shifts_left, bool keyboard_mouse,
-                      int mouse_sensitivity_percent) {
+                      bool has_save, int shifts_left) {
   const int w = gfx.width();
   const int h = gfx.height();
 
@@ -571,19 +565,11 @@ void sm_ui_draw_title(sm_gfx &gfx, const sm_assets &assets, float pulse,
   sm_text_draw_centred(gfx, assets, w / 2, 100, shifts, SM_COL_TITLE_BG, 1,
                        SM_DEPTH_HUD_TEXT);
 
-  if (keyboard_mouse) {
-    char sensitivity[48];
-    std::snprintf(sensitivity, sizeof(sensitivity), "МЫШЬ %d%%  R- / T+",
-                  mouse_sensitivity_percent);
-    sm_text_draw_centred(gfx, assets, w / 2, 140, sensitivity, SM_COL_TITLE_BG,
-                         1, SM_DEPTH_HUD_TEXT);
-  }
-
   // Colour cannot pulse — SAMPLE_TEXTURE would throw the tint away — so the
   // invitation blinks instead, which is what a machine of this era would have
   // done anyway. ~60 % duty so it reads as an invitation, not as an alarm.
   if (std::sin(pulse * 6.2831853f) > -0.35f) {
-    sm_text_draw_centred(gfx, assets, w / 2, 168, confirm_hint(keyboard_mouse),
+    sm_text_draw_centred(gfx, assets, w / 2, 168, SM_CONFIRM_HINT,
                          SM_COL_TITLE_BG, 1, SM_DEPTH_HUD_TEXT);
   }
 
@@ -593,8 +579,7 @@ void sm_ui_draw_title(sm_gfx &gfx, const sm_assets &assets, float pulse,
   if (has_save) {
     sm_text_draw_centred(gfx, assets, w / 2, 190, "СМЕНА ПРОДОЛЖАЕТСЯ",
                          SM_COL_TITLE_BG, 1, SM_DEPTH_HUD_TEXT);
-    sm_text_draw_centred(gfx, assets, w / 2, 206,
-                         keyboard_mouse ? "E - СНАЧАЛА" : "B - СНАЧАЛА",
+    sm_text_draw_centred(gfx, assets, w / 2, 206, "B - СНАЧАЛА",
                          SM_COL_TITLE_BG, 1, SM_DEPTH_HUD_TEXT);
   }
 }
